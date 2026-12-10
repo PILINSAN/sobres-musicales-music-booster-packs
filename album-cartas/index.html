@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Álbum de Cartas Musicales</title>
+  <link rel="stylesheet" href="./fondo-galaxy/galaxy.css" />
+  <link rel="stylesheet" href="./album.css" />
+</head>
+<body>
+  <div id="galaxyBg" class="galaxy-bg-layer" aria-hidden="true"></div>
+
+  <div class="album-app">
+    <header class="album-topbar">
+      <div class="album-title-group">
+        <span class="album-tag">COLECCIÓN MUSICAL · HOLO WEBGL</span>
+        <h1>Álbum de Cartas</h1>
+      </div>
+
+      <div class="album-controls">
+        <span class="album-stats" id="albumStats">Cartas: 0 / 0</span>
+        <button type="button" class="album-btn album-btn--primary" id="openPackBtn">◈ Abrir sobre</button>
+        <a class="album-btn" href="../index.html">← Inicio</a>
+      </div>
+    </header>
+
+    <section class="album-toolbar" aria-label="Filtros del álbum">
+      <div class="album-filters" id="albumFilters">
+        <button type="button" class="album-chip is-active" data-filter="all">Todas</button>
+        <button type="button" class="album-chip" data-filter="unlocked">En el álbum</button>
+        <button type="button" class="album-chip" data-filter="locked">Por descubrir</button>
+      </div>
+    </section>
+
+    <main>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </main>
+  </div>
+
+  <!-- Modal Carrusel estilo Pokémon Pocket -->
+  <div class="card-detail-modal" id="cardDetailModal" role="dialog" aria-modal="true" aria-label="Detalle de carta">
+    <div class="card-detail-modal__backdrop"></div>
+    <button type="button" class="card-detail-modal__close" id="closeDetailModalBtn" aria-label="Cerrar">✕</button>
+
+    <div class="card-detail-modal__content">
+      <div class="pocket-stage" id="pocketStage">
+        <button type="button" class="pocket-nav pocket-nav--prev" id="prevDetailCardBtn" aria-label="Carta anterior">‹</button>
+
+        <div class="pocket-side pocket-side--left" id="sideCardLeft" aria-label="Carta anterior">
+          <img id="sideCardLeftImg" src="" alt="" />
+        </div>
+
+        <div class="pocket-center-wrap" id="pocketCenterWrap">
+          <div class="pocket-stars" id="pocketStars" aria-hidden="true"></div>
+          <div class="pocket-pop-box" id="pocketPopBox">
+            <div class="pocket-card-host" id="detailCardHost"></div>
+          </div>
+        </div>
+
+        <div class="pocket-side pocket-side--right" id="sideCardRight" aria-label="Carta siguiente">
+          <img id="sideCardRightImg" src="" alt="" />
+        </div>
+
+        <button type="button" class="pocket-nav pocket-nav--next" id="nextDetailCardBtn" aria-label="Carta siguiente">›</button>
+      </div>
+
+      <div class="pocket-dots" id="pocketDots" aria-label="Selector de cartas"></div>
+
+      <div class="card-detail-modal__info">
+        <div class="card-detail-modal__title" id="detailCardTitle"></div>
+        <div class="card-detail-modal__meta" id="detailCardMeta"></div>
+        <div class="card-detail-modal__actions">
+          <button type="button" class="card-song-pill card-song-pill--lg" id="detailPlayBtn">▶ Fragmento</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de sobre sorpresa -->
+  <div class="pack-modal" id="packModal" role="dialog" aria-modal="true" aria-label="Sobre sorpresa">
+    <div class="pack-modal__box">
+      <div class="pack-modal__header">
+        <div>
+          <span class="album-tag">SOBRE SORPRESA</span>
+          <h2 style="margin: 2px 0 0; font-size: 1.1rem;">Cartas obtenidas</h2>
+        </div>
+        <button type="button" class="album-btn" id="closePackModalBtn">Cerrar</button>
+      </div>
+      <div class="pack-pulls" id="packPulls"></div>
+    </div>
+  </div>
+
+  <audio id="snippetAudio"></audio>
+
+  <script type="module" src="./album.js"></script>
+</body>
+</html>

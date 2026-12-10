@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Strokes — Lenticular Print</title>
+
+  <!-- Base (inicio) -->
+  <link rel="stylesheet" href="./inicio/styles/main.css" />
+
+  <!-- Navegación, vistas deslizables y reproductor inferior (modulos) -->
+  <link rel="stylesheet" href="./modulos/styles/sling-ui.css" />
+  <link rel="stylesheet" href="./modulos/styles/music-player.css" />
+  <link rel="stylesheet" href="./modulos/styles/music-dock.css" />
+
+  <style>
+    .top-album-btn {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      z-index: 90;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 20, 34, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .top-album-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .top-album-btn:active {
+      transform: translateY(0);
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="errBox"></div>
+
+  <a
+    href="./album-cartas/index.html"
+    class="top-album-btn"
+    id="topAlbumBtn"
+    title="Ir al Álbum de Cartas"
+    aria-label="Ir al Álbum de Cartas"
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="14" height="17" rx="2"></rect>
+      <path d="M7 2h12a2 2 0 0 1 2 2v15"></path>
+      <circle cx="10" cy="12.5" r="2.5"></circle>
+    </svg>
+    <span>Álbum</span>
+  </a>
+
+  <div class="app">
+    <div id="bgLayer" class="neon-glyphs-container" aria-hidden="true">
+      <canvas id="bgCanvas" class="neon-glyphs-canvas"></canvas>
+    </div>
+
+    <nav class="page-dots" id="pageDots" aria-label="Navegación de páginas"></nav>
+
+    <main class="pages-viewport">
+      <div class="pages-track" id="pagesTrack">
+        <section class="page-slide" data-page="0" data-label="Colección">
+          <div class="page-shell">
+            <header class="page-header">
+              <span class="page-tag">01 · COLECCIÓN</span>
+              <h1 id="leftTitle">Álbumes &amp; Arte</h1>
+              <p>Desliza hacia la derecha con el botón elástico para ir a Inicio o Música.</p>
+            </header>
+            <div class="page-grid" id="leftContent"></div>
+          </div>
+        </section>
+
+        <section class="page-slide page-slide--stage" data-page="1" data-label="Inicio">
+          <div id="stage"></div>
+        </section>
+
+        <section class="page-slide" data-page="2" data-label="Música">
+          <div class="page-shell">
+            <header class="page-header">
+              <span class="page-tag">03 · MÚSICA</span>
+              <h1 id="rightTitle">Música — The Strokes</h1>
+              <p>Selecciona una pista o carga un archivo local; en la barra inferior tienes el vinilo y la onda Namida.</p>
+            </header>
+
+            <div class="music-selector-card">
+              <div class="drawer-card-meta">PLAYLIST LOCAL · ASSETS/MUSIC</div>
+              <div class="music-track-title" id="namidaTrackTitle">Sin pista seleccionada</div>
+              <div class="music-track-sub" id="namidaStatusText">1 toque cambia de pista · Mantén ▸▸ para x2</div>
+              <div class="music-actions" id="namidaPlaylist"></div>
+              <div class="music-actions">
+                <label class="namida-btn" for="audioFile">◈ Elegir archivo</label>
+              </div>
+            </div>
+
+            <div class="page-grid" id="rightContent"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div class="sling-dock sling-dock--left" id="slingLeft" title="Arrastra para ir a la página anterior">
+      <svg class="sling-svg" viewBox="0 0 120 120">
+        <circle class="sling-ring" cx="60" cy="60" r="24"></circle>
+        <line class="sling-band" id="bandLeftA" x1="60" y1="36" x2="60" y2="36"></line>
+        <line class="sling-band" id="bandLeftB" x1="60" y1="84" x2="60" y2="84"></line>
+      </svg>
+      <button class="sling-knob" id="knobLeft" aria-label="Página anterior">←</button>
+    </div>
+
+    <div class="sling-dock sling-dock--right" id="slingRight" title="Arrastra para ir a la página siguiente">
+      <svg class="sling-svg" viewBox="0 0 120 120">
+        <circle class="sling-ring" cx="60" cy="60" r="24"></circle>
+        <line class="sling-band" id="bandRightA" x1="60" y1="36" x2="60" y2="36"></line>
+        <line class="sling-band" id="bandRightB" x1="60" y1="84" x2="60" y2="84"></line>
+      </svg>
+      <button class="sling-knob" id="knobRight" aria-label="Página siguiente">→</button>
+    </div>
+
+    <button type="button" class="music-drawer-toggle" id="toggleMusicBarBtn" aria-expanded="true" aria-label="Deslizar reproductor" title="Deslizar reproductor">♪</button>
+
+    <div class="hud namida-dock-bar" id="namidaDockBar">
+      <div class="dock-transport-group">
+        <button type="button" class="dock-step-btn" id="seekBackBtn" aria-label="Pista anterior" title="1 toque: pista anterior">◂◂</button>
+        <button type="button" id="playPauseBtn" aria-label="Reproducir o pausar" title="Reproducir / Pausar">▶</button>
+        <button type="button" class="dock-step-btn" id="seekFwdBtn" aria-label="Siguiente pista o x2" title="1 toque: siguiente pista · Mantener: x2">▸▸</button>
+      </div>
+
+      <div class="dock-now-playing">
+        <div class="mini-vinyl-wrap">
+          <div class="vinyl-disc vinyl-disc--mini" id="vinylDisc">
+            <div class="vinyl-label vinyl-label--mini">LP</div>
+            <span class="vinyl-pin vinyl-pin--mini"></span>
+          </div>
+        </div>
+
+        <div class="dock-info">
+          <div class="dock-marquee" id="dockMarqueeBox">
+            <div class="dock-marquee-track" id="dockMarqueeTrack">
+              <span class="dock-title" id="dockTrackTitle">The Strokes</span>
+              <span class="dock-title" id="dockTrackTitleDup" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="dock-sub" id="hudStatus">Inicio · ITI / TNA / CDM</div>
+        </div>
+      </div>
+
+      <div class="dock-scrubber">
+        <span class="dock-time" id="namidaElapsed">00:00</span>
+        <div class="namida-bars namida-bars--dock" id="namidaBars" aria-label="Barra de progreso en líneas"></div>
+        <span class="dock-time" id="namidaRemaining">-00:00</span>
+      </div>
+
+      <input type="file" id="audioFile" accept="audio/*" />
+    </div>
+  </div>
+
+  <audio id="audioPlayer"></audio>
+
+  <script src="./inicio/js/neon-glyphs.js"></script>
+  <script type="module" src="./inicio/js/lenticular.js"></script>
+
+  <script type="module" src="./modulos/js/sling-buttons.js"></script>
+  <script type="module" src="./modulos/js/music-namida.js"></script>
+  <script type="module" src="./modulos/js/music-dock.js"></script>
+</body>
+</html>

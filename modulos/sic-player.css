@@ -1,0 +1,298 @@
+.music-player-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(166, 243, 250, 0.18);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.music-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Disco giratorio */
+.vinyl-wrap {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.vinyl-disc {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, #090d18 0 11%, transparent 11.5%),
+    repeating-radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 2px,
+      rgba(9, 13, 24, 0.92) 2px,
+      rgba(9, 13, 24, 0.92) 5px
+    );
+  border: 2px solid rgba(166, 243, 250, 0.28);
+  box-shadow: 0 0 20px rgba(166, 243, 250, 0.16), inset 0 0 16px rgba(0, 0, 0, 0.75);
+  display: grid;
+  place-items: center;
+  position: relative;
+  animation: spinVinyl 7s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.vinyl-disc.is-playing {
+  animation-play-state: running;
+}
+
+.vinyl-disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 35deg,
+    transparent 0deg 65deg,
+    rgba(166, 243, 250, 0.18) 85deg,
+    transparent 115deg 225deg,
+    rgba(234, 111, 224, 0.18) 250deg,
+    transparent 285deg 360deg
+  );
+  pointer-events: none;
+}
+
+.vinyl-label {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ea6fe0 0%, #6fd6f7 100%);
+  color: #070911;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  z-index: 1;
+  box-shadow: 0 0 12px rgba(234, 111, 224, 0.45);
+}
+
+.vinyl-pin {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f8fafc;
+  z-index: 2;
+}
+
+@keyframes spinVinyl {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.music-meta {
+  width: 100%;
+  min-width: 0;
+}
+
+.music-track-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-track-sub {
+  font-size: 10.5px;
+  color: #94a3b8;
+  margin-top: 3px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.namida-btn {
+  background: rgba(22, 32, 51, 0.92);
+  color: #f8fafc;
+  border: 1px solid rgba(166, 243, 250, 0.25);
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 10.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.namida-btn:hover:not(:disabled) {
+  background: rgba(35, 51, 79, 0.95);
+  border-color: #ea6fe0;
+}
+
+.namida-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Barra de progreso en líneas verticales estilo Namida */
+.namida-scrubber-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
+.namida-bars {
+  height: 30px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 2px 1px;
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: none;
+}
+
+.namida-bar {
+  flex: 1;
+  min-width: 2px;
+  max-width: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.28);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.namida-bar.is-played {
+  background: linear-gradient(180deg, #a6f3fa 0%, #ea6fe0 100%);
+  box-shadow: 0 0 8px rgba(166, 243, 250, 0.28);
+}
+
+.namida-bar.is-hover {
+  transform: scaleY(1.18);
+}
+
+.namida-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ajuste extra para pantallas muy estrechas (350px) */
+@media (max-width: 390px) {
+  .music-player-box {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .vinyl-wrap {
+    width: 72px;
+    height: 72px;
+  }
+
+  .vinyl-label {
+    width: 28px;
+    height: 28px;
+    font-size: 9px;
+  }
+
+  .namida-bars {
+    height: 26px;
+  }
+}
+
+/* En pantallas medianas/grandes vuelve a acomodar disco y texto lado a lado */
+@media (min-width: 641px) {
+  .music-player-box {
+    gap: 20px;
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .music-top {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 22px;
+  }
+
+  .vinyl-wrap {
+    width: 118px;
+    height: 118px;
+  }
+
+  .vinyl-label {
+    width: 44px;
+    height: 44px;
+    font-size: 11px;
+  }
+
+  .music-meta {
+    flex: 1;
+    width: auto;
+  }
+
+  .music-track-title {
+    font-size: 17px;
+  }
+
+  .music-track-sub {
+    font-size: 12px;
+  }
+
+  .music-actions {
+    justify-content: flex-start;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .namida-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .namida-bars {
+    height: 44px;
+    gap: 3px;
+  }
+
+  .namida-bar {
+    max-width: 5px;
+  }
+}

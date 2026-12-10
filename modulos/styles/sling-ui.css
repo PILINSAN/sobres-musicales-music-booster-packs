@@ -1,0 +1,233 @@
+/* Contenedor deslizante de páginas completas */
+.pages-viewport {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.pages-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transform: translate3d(-100%, 0, 0); /* Arranca en la página 1 (Inicio) */
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.page-slide {
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 130px 84px;
+}
+
+.page-slide--stage {
+  padding: 0;
+}
+
+/* Contenedor interno de las páginas laterales */
+.page-shell {
+  width: min(920px, 100%);
+  max-height: 100%;
+  background: rgba(9, 13, 24, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(166, 243, 250, 0.2);
+  border-radius: 20px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.page-header {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  padding-bottom: 14px;
+}
+
+.page-tag {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #6fd6f7;
+}
+
+.page-header h1 {
+  font-size: 24px;
+  color: #f8fafc;
+  margin-top: 4px;
+}
+
+.page-header p {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 6px;
+}
+
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.drawer-card {
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(166, 243, 250, 0.16);
+  border-radius: 12px;
+  padding: 16px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.drawer-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(234, 111, 224, 0.55);
+}
+
+.drawer-card-meta {
+  font-size: 10px;
+  color: #ea6fe0;
+  margin-bottom: 6px;
+  letter-spacing: 0.08em;
+}
+
+.drawer-card h3 {
+  font-size: 14px;
+  color: #f8fafc;
+  margin-bottom: 6px;
+}
+
+.drawer-card p {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #94a3b8;
+}
+
+/* Indicadores superiores de página */
+.page-dots {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(9, 13, 24, 0.75);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(166, 243, 250, 0.18);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.page-dot {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.page-dot:hover {
+  color: #f8fafc;
+}
+
+.page-dot.is-active {
+  background: rgba(166, 243, 250, 0.18);
+  color: #a6f3fa;
+  font-weight: 700;
+}
+
+/* Contenedor del Sling Button a izquierda y derecha */
+.sling-dock {
+  position: fixed;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  transform: translateY(-50%);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.sling-dock--left {
+  left: 14px;
+}
+
+.sling-dock--right {
+  right: 14px;
+}
+
+.sling-dock.is-disabled {
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.sling-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.sling-ring {
+  fill: rgba(11, 16, 29, 0.72);
+  stroke: rgba(166, 243, 250, 0.35);
+  stroke-width: 2;
+  transition: stroke 0.2s ease;
+}
+
+.sling-dock:hover .sling-ring {
+  stroke: rgba(234, 111, 224, 0.75);
+}
+
+.sling-band {
+  stroke: #a6f3fa;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.sling-knob {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: #f8fafc;
+  color: #090d18;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: grab;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 18px rgba(166, 243, 250, 0.35);
+  will-change: transform;
+}
+
+.sling-knob:active {
+  cursor: grabbing;
+}
+
+.sling-knob.is-armed {
+  background: #ea6fe0;
+  color: #070911;
+  box-shadow: 0 0 24px rgba(234, 111, 224, 0.75);
+}
