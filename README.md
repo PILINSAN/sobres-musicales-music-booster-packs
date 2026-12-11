@@ -1,2 +1,19 @@
-# sobres-musicales-music-booster-packs
-Español: Álbum web interactivo para descubrir música abriendo sobres al estilo Pokémon, con cartas lenticulares, navegación deslizable y reproductor estilo vinilo.  Inglés: Interactive web music discovery album inspired by opening Pokémon-style booster packs, featuring lenticular cards, swipe navigation, and a vinyl-style audio playe
+# Sobres Musicales · Music Booster Packs
+
+Aplicación web interactiva con colección de cartas musicales holográficas (WebGL), apertura de sobres sorpresa, reproductor con onda estilo Namida y transición entre vistas (`Inicio` y `Álbum de Cartas`).
+
+## Enlace de la aplicación
+- **Abrir aplicación:** [https://TU-ENLACE-AQUI.trycloudflare.com](https://TU-ENLACE-AQUI.trycloudflare.com)
+
+> Nota: si usas un túnel temporal de `trycloudflare.com`, la URL cambia cada vez que reinicias el túnel; actualiza este enlace cuando tengas uno nuevo o un despliegue fijo.
+
+## Características principales
+- **Álbum de Cartas (`#album`):** filtros por estado (*Todas*, *En el álbum*, *Por descubrir*), apertura de sobres y vista detallada con cartas holográficas y fragmentos de audio.
+- **Reproductor y navegación (`InicioView`):** cambio entre secciones, reproductor de pistas con barra de ondas y control de visibilidad de la barra en escritorio y móvil.
+- **Soporte móvil:** gestos táctiles optimizados, control de reproducción al salir de la pestaña/navegador y sin destello azul al tocar elementos.
+
+## Desarrollo local
+
+```bash
+npm install
+npm run dev
