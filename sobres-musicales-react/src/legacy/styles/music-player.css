@@ -1,0 +1,227 @@
+﻿.music-selector-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(166, 243, 250, 0.18);
+}
+
+.music-track-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.music-track-sub {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.music-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.namida-btn {
+  background: rgba(22, 32, 51, 0.92);
+  color: #f8fafc;
+  border: 1px solid rgba(166, 243, 250, 0.25);
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.namida-btn:hover:not(:disabled) {
+  background: rgba(35, 51, 79, 0.95);
+  border-color: #ea6fe0;
+}
+
+.namida-btn.is-armed {
+  background: rgba(234, 111, 224, 0.24);
+  border-color: #ea6fe0;
+  color: #f8fafc;
+}
+
+/* Barra inferior compacta sin sobresalirse */
+.namida-dock-bar {
+  max-width: calc(100vw - 32px);
+  width: auto;
+  padding: 6px 12px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.mini-vinyl-wrap {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.vinyl-disc {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, #090d18 0 12%, transparent 12.5%),
+    repeating-radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.05) 0px,
+      rgba(255, 255, 255, 0.05) 1.5px,
+      rgba(9, 13, 24, 0.94) 1.5px,
+      rgba(9, 13, 24, 0.94) 4px
+    );
+  border: 1.5px solid rgba(166, 243, 250, 0.35);
+  box-shadow: 0 0 12px rgba(166, 243, 250, 0.2);
+  display: grid;
+  place-items: center;
+  position: relative;
+  animation: spinVinyl 6s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.vinyl-disc--mini {
+  width: 32px;
+  height: 32px;
+}
+
+.vinyl-disc.is-playing {
+  animation-play-state: running;
+}
+
+.vinyl-disc.is-fast {
+  animation-duration: 2.2s;
+}
+
+.vinyl-label {
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ea6fe0 0%, #6fd6f7 100%);
+  color: #070911;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  z-index: 1;
+}
+
+.vinyl-label--mini {
+  width: 12px;
+  height: 12px;
+  font-size: 6px;
+}
+
+.vinyl-pin {
+  position: absolute;
+  border-radius: 50%;
+  background: #f8fafc;
+  z-index: 2;
+}
+
+.vinyl-pin--mini {
+  width: 3px;
+  height: 3px;
+}
+
+@keyframes spinVinyl {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dock-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 90px;
+  max-width: 145px;
+}
+
+.dock-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-sub {
+  font-size: 10px;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud button.dock-step-btn {
+  padding: 4px 7px;
+  font-size: 11px;
+}
+
+.hud button.dock-step-btn.is-holding {
+  background: rgba(234, 111, 224, 0.28);
+  border-color: #ea6fe0;
+  color: #f8fafc;
+}
+
+/* Barra de líneas Namida corta y contenida */
+.dock-scrubber {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: clamp(110px, 15vw, 175px);
+  flex-shrink: 0;
+}
+
+.dock-time {
+  font-size: 10px;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.namida-bars {
+  height: 22px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.namida-bar {
+  flex: 1 1 0;
+  min-width: 2px;
+  max-width: 3px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.28);
+  transition: transform 0.1s ease, background-color 0.1s ease;
+}
+
+.namida-bar.is-played {
+  background: linear-gradient(180deg, #a6f3fa 0%, #ea6fe0 100%);
+}
+
+.namida-bar.is-hover {
+  transform: scaleY(1.2);
+}
+
+@media (max-width: 820px) {
+  .dock-scrubber {
+    display: none;
+  }
+}

@@ -1,0 +1,442 @@
+.music-drawer-toggle {
+  position: fixed;
+  left: 14px;
+  bottom: 18px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(16, 20, 30, 0.42) 100%);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 45;
+  transition: transform 0.25s ease, background 0.2s ease, border-color 0.2s ease, left 0.35s ease, opacity 0.35s ease;
+}
+
+.music-drawer-toggle:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.52);
+  transform: translateY(-1px);
+}
+
+.music-drawer-toggle:active {
+  transform: scale(0.94);
+}
+
+.hud.namida-dock-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%) translateY(0);
+  width: min(680px, calc(100vw - 92px));
+  padding: 5px 10px;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 48%, rgba(20, 24, 34, 0.32) 100%);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.36),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.5);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #ffffff;
+  z-index: 40;
+  overflow: hidden;
+  opacity: 1;
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.75s ease;
+}
+
+.hud.namida-dock-bar.is-slid-out {
+  transform: translateX(-125vw) translateY(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hud.namida-dock-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.hud.namida-dock-bar > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hud.namida-dock-bar .dock-transport-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.hud.namida-dock-bar .dock-step-btn,
+.hud.namida-dock-bar #playPauseBtn {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  transition: background 0.15s ease, transform 0.12s ease;
+  white-space: nowrap;
+}
+
+.hud.namida-dock-bar .dock-step-btn:hover,
+.hud.namida-dock-bar #playPauseBtn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.hud.namida-dock-bar .dock-step-btn:active,
+.hud.namida-dock-bar #playPauseBtn:active,
+.hud.namida-dock-bar .dock-step-btn.is-holding {
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.hud.namida-dock-bar .dock-now-playing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px 3px 5px;
+  border-radius: 999px;
+  background: rgba(14, 16, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  min-width: 155px;
+  max-width: 240px;
+  flex: 0 1 225px;
+  overflow: hidden;
+}
+
+.hud.namida-dock-bar .mini-vinyl-wrap {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hud.namida-dock-bar .vinyl-disc--mini {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+}
+
+.hud.namida-dock-bar .dock-info {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  overflow: hidden;
+}
+
+.dock-marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.dock-marquee-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  will-change: transform;
+}
+
+.dock-marquee-track.is-scrolling {
+  animation: dockSongScroll 9s linear infinite;
+}
+
+.hud.namida-dock-bar .dock-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+@keyframes dockSongScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.hud.namida-dock-bar .dock-sub {
+  font-size: 9.5px;
+  color: rgba(203, 213, 225, 0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud.namida-dock-bar .dock-scrubber {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 115px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(14, 16, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.hud.namida-dock-bar .dock-time {
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(241, 245, 249, 0.88);
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.hud.namida-dock-bar .namida-bars--dock {
+  display: flex;
+  align-items: center;
+  gap: 1.5px;
+  height: 18px;
+  flex: 1 1 auto;
+  min-width: 50px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  .hud.namida-dock-bar {
+    position: fixed;
+    left: 50%;
+    bottom: clamp(78px, 12vh, 110px);
+    transform: translateX(-50%) translateY(0);
+    width: calc(100vw - 32px);
+    max-width: 360px;
+    padding: 8px 10px 8px 26px;
+    border-radius: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 7px;
+    column-gap: 0;
+    overflow: hidden;
+    opacity: 1;
+    pointer-events: auto;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Asoma un bordecito justo, sin quedar muy salido */
+  .hud.namida-dock-bar.is-slid-out {
+    transform: translateX(-144%) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @keyframes dockArrowHideHint {
+    0%, 100% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(-6px);
+    }
+  }
+
+  @keyframes dockArrowShowHint {
+    0%, 100% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(6px);
+    }
+  }
+
+  /* Flecha integrada sin círculo y animada */
+  .music-drawer-toggle,
+  .music-drawer-toggle:hover,
+  .music-drawer-toggle:active,
+  .music-drawer-toggle:focus {
+    appearance: none;
+    -webkit-appearance: none;
+    position: fixed;
+    left: calc(50% - min(180px, calc((100vw - 32px) / 2)) + 15px);
+    bottom: calc(clamp(78px, 12vh, 110px) + 58px);
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 0 2px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1;
+    border-radius: 0;
+    background: transparent !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    color: rgba(255, 255, 255, 0.92);
+    animation: dockArrowHideHint 1.3s ease-in-out infinite;
+    transition: left 0.45s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+    z-index: 46;
+  }
+
+  .hud.namida-dock-bar.is-slid-out ~ .music-drawer-toggle,
+  .hud.namida-dock-bar.is-slid-out ~ .music-drawer-toggle:hover,
+  .hud.namida-dock-bar.is-slid-out ~ .music-drawer-toggle:active,
+  :has(.hud.namida-dock-bar.is-slid-out) .music-drawer-toggle,
+  :has(.hud.namida-dock-bar.is-slid-out) .music-drawer-toggle:hover,
+  :has(.hud.namida-dock-bar.is-slid-out) .music-drawer-toggle:active {
+    position: fixed;
+    left: 12px;
+    bottom: calc(clamp(78px, 12vh, 110px) + 58px);
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 0 2px;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1;
+    border-radius: 0;
+    background: transparent !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    color: #ffffff;
+    animation: dockArrowShowHint 1.3s ease-in-out infinite;
+    transition: left 0.45s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+    z-index: 46;
+  }
+
+  /* Fila 1: controles centrados */
+  .hud.namida-dock-bar .dock-transport-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 100%;
+    width: 100%;
+    gap: 14px;
+  }
+
+  .hud.namida-dock-bar .dock-step-btn,
+  .hud.namida-dock-bar #playPauseBtn {
+    height: 26px;
+    min-width: 30px;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+
+  /* Fila 2 unificada: mismo grosor (36px) en disco y scrubber */
+  .hud.namida-dock-bar .dock-now-playing {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    width: auto;
+    height: 36px;
+    max-width: none;
+    min-width: 0;
+    padding: 0 0 0 8px;
+    border-radius: 16px 0 0 16px;
+    background: rgba(14, 16, 22, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-right: none;
+    overflow: hidden;
+  }
+
+  .hud.namida-dock-bar .vinyl-disc--mini {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+  }
+
+  .hud.namida-dock-bar .dock-info {
+    flex: 0 0 78px;
+    width: 78px;
+    min-width: 0;
+    justify-content: center;
+    line-height: 1.12;
+    overflow: hidden;
+  }
+
+  .hud.namida-dock-bar .dock-marquee-track.is-scrolling {
+    animation: dockSongScroll 8s linear infinite;
+  }
+
+  .hud.namida-dock-bar #dockTrackTitleDup {
+    display: inline-block;
+  }
+
+  .hud.namida-dock-bar .dock-title {
+    font-size: 9.5px;
+    white-space: nowrap;
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .hud.namida-dock-bar .dock-sub {
+    font-size: 7.5px;
+  }
+
+  .hud.namida-dock-bar .dock-scrubber {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 1 1 auto;
+    height: 36px;
+    min-width: 0;
+    max-width: none;
+    padding: 0 8px 0 4px;
+    border-radius: 0 16px 16px 0;
+    background: rgba(14, 16, 22, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-left: none;
+    overflow: hidden;
+  }
+
+  .hud.namida-dock-bar .dock-time {
+    font-size: 8.5px;
+    flex: 0 0 auto;
+  }
+
+  .hud.namida-dock-bar .namida-bars--dock {
+    flex: 1 1 auto;
+    min-width: 38px;
+    height: 16px;
+    gap: 1.5px;
+  }
+}
