@@ -1,42 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { MobileTiltHint } from '../alerts/js'
+import '../legacy/js/neon-glyphs.js'
+import * as slingMod from '../legacy/js/sling-buttons.js'
+import * as namidaMod from '../legacy/js/music-namida.js'
+import * as dockMod from '../legacy/js/music-dock.js'
+import * as lenticularMod from '../legacy/js/lenticular.js'
 
-const SCRIPTS_PROMISE_KEY = '__inicioLegacyModulesPromise'
 const TOTAL_PAGES = 3
-
-function loadLegacyModulesOnce() {
-  if (window[SCRIPTS_PROMISE_KEY]) {
-    return window[SCRIPTS_PROMISE_KEY]
-  }
-
-  window[SCRIPTS_PROMISE_KEY] = (async () => {
-    if (!document.getElementById('neonGlyphsRuntimeScript')) {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement('script')
-        script.id = 'neonGlyphsRuntimeScript'
-        script.src = '/src/legacy/js/neon-glyphs.js'
-        script.async = false
-        script.onload = () => resolve()
-        script.onerror = reject
-        document.head.appendChild(script)
-      })
-    }
-
-    const [slingMod, namidaMod, dockMod, lenticularMod] = await Promise.all([
-      import('/src/legacy/js/sling-buttons.js'),
-      import('/src/legacy/js/music-namida.js'),
-      import('/src/legacy/js/music-dock.js'),
-      import('/src/legacy/js/lenticular.js'),
-    ])
-
-    return { slingMod, namidaMod, dockMod, lenticularMod }
-  })().catch((err) => {
-    window[SCRIPTS_PROMISE_KEY] = null
-    throw err
-  })
-
-  return window[SCRIPTS_PROMISE_KEY]
-}
 
 function resetLegacyBindingFlags(root) {
   if (!root) return
@@ -166,58 +136,73 @@ export default function InicioView({ onOpenAlbum }) {
 
     applyPageToDom(1, false)
 
-    const mountInicio = async () => {
-      try {
-        const { slingMod, namidaMod, dockMod, lenticularMod } = await loadLegacyModulesOnce()
-        if (cancelled) return
+    const syncBgCanvasSize = () => {
+      const bgLayer = root.querySelector('#bgLayer')
+      const bgCanvas = root.querySelector('#bgCanvas')
+      if (!bgLayer || !bgCanvas) return
 
-        resetLegacyBindingFlags(root)
+      const rect = root.getBoundingClientRect()
+      const width = Math.max(1, Math.floor(rect.width || window.innerWidth || 1))
+      const height = Math.max(1, Math.floor(rect.height || window.innerHeight || 1))
 
-        if (typeof window.__neonGlyphsResume === 'function') {
-          try {
-            window.__neonGlyphsResume()
-          } catch {}
-        }
+      bgLayer.style.position = 'fixed'
+      bgLayer.style.inset = '0'
+      bgLayer.style.width = '100%'
+      bgLayer.style.height = '100%'
+      bgLayer.style.pointerEvents = 'none'
 
-        const runInits = () => {
-          if (cancelled || !rootRef.current) return
-          resetLegacyBindingFlags(rootRef.current)
-
-          if (typeof slingMod.initSlingButtons === 'function') {
-            try {
-              slingMod.initSlingButtons()
-            } catch {}
-          }
-          if (typeof namidaMod.initMusicNamida === 'function') {
-            try {
-              namidaMod.initMusicNamida()
-            } catch {}
-          }
-          if (typeof dockMod.initMusicDock === 'function') {
-            try {
-              dockMod.initMusicDock()
-            } catch {}
-          }
-          if (typeof lenticularMod.initLenticular === 'function') {
-            try {
-              lenticularMod.initLenticular()
-            } catch {}
-          }
-
-          applyPageToDom(currentPageRef.current, false)
-        }
-
-        runInits()
-        reinitTimer = setTimeout(runInits, 60)
-        secondTimer = setTimeout(runInits, 220)
-      } catch (err) {
-        if (!cancelled) {
-          console.error('Error cargando Inicio:', err)
-        }
+      bgCanvas.style.display = 'block'
+      bgCanvas.style.width = '100%'
+      bgCanvas.style.height = '100%'
+      if (!bgCanvas.width || !bgCanvas.height) {
+        bgCanvas.width = width
+        bgCanvas.height = height
       }
     }
 
-    mountInicio()
+    const runInits = () => {
+      if (cancelled || !rootRef.current) return
+      syncBgCanvasSize()
+      resetLegacyBindingFlags(rootRef.current)
+
+      if (typeof window.__neonGlyphsResume === 'function') {
+        try {
+          window.__neonGlyphsResume()
+        } catch {}
+      }
+      if (typeof window.__neonGlyphsResize === 'function') {
+        try {
+          window.__neonGlyphsResize()
+        } catch {}
+      }
+
+      if (typeof slingMod.initSlingButtons === 'function') {
+        try {
+          slingMod.initSlingButtons()
+        } catch {}
+      }
+      if (typeof namidaMod.initMusicNamida === 'function') {
+        try {
+          namidaMod.initMusicNamida()
+        } catch {}
+      }
+      if (typeof dockMod.initMusicDock === 'function') {
+        try {
+          dockMod.initMusicDock()
+        } catch {}
+      }
+      if (typeof lenticularMod.initLenticular === 'function') {
+        try {
+          lenticularMod.initLenticular()
+        } catch {}
+      }
+
+      applyPageToDom(currentPageRef.current, false)
+    }
+
+    runInits()
+    reinitTimer = setTimeout(runInits, 60)
+    secondTimer = setTimeout(runInits, 220)
 
     return () => {
       cancelled = true
