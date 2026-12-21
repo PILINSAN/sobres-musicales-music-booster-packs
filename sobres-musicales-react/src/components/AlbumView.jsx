@@ -761,19 +761,16 @@ export default function AlbumView({ onBackToInicio }) {
       renderBackStackedCards(carouselIndex)
 
       if (pocketDotsEl) {
-        if (pocketDotsEl.childElementCount !== total) {
-          pocketDotsEl.innerHTML = ''
-          MUSIC_CARDS.forEach((c, idx) => {
-            const dot = document.createElement('button')
-            dot.type = 'button'
-            dot.className = 'pocket-dot'
-            dot.setAttribute('aria-label', `Ver ${c.name}`)
-            dot.addEventListener('click', () => goToCarouselIndex(idx, idx > carouselIndex ? 1 : -1, true))
-            pocketDotsEl.appendChild(dot)
-          })
-        }
-        pocketDotsEl.querySelectorAll('.pocket-dot').forEach((dot, idx) => {
+        const unlockedList = MUSIC_CARDS.map((c, idx) => ({ c, idx })).filter(({ c }) => unlockedIds.has(c.id))
+        pocketDotsEl.innerHTML = ''
+        unlockedList.forEach(({ c, idx }) => {
+          const dot = document.createElement('button')
+          dot.type = 'button'
+          dot.className = 'pocket-dot'
           dot.classList.toggle('is-active', idx === carouselIndex)
+          dot.setAttribute('aria-label', `Ver ${c.name}`)
+          dot.addEventListener('click', () => goToCarouselIndex(idx, idx > carouselIndex ? 1 : -1, true))
+          pocketDotsEl.appendChild(dot)
         })
       }
 
@@ -847,7 +844,7 @@ export default function AlbumView({ onBackToInicio }) {
       slot.appendChild(holoHost)
       slot.appendChild(meta)
 
-      const gridCardWidth = window.innerWidth >= 769 ? 255 : 205
+      const gridCardWidth = window.innerWidth >= 769 ? 255 : Math.max(135, Math.floor((window.innerWidth - 48) / 2))
 
       const unmount = mountHoloCard(holoHost, {
         image: card.image,
@@ -1074,14 +1071,17 @@ export default function AlbumView({ onBackToInicio }) {
         item.appendChild(tag)
         packPullsEl.appendChild(item)
 
+        const pullWidth = window.innerWidth <= 768
+          ? Math.max(125, Math.floor((window.innerWidth - 96) / 2))
+          : 185
         const unmount = mountHoloCard(cardHost, {
           image: pulledCard.image,
           alt: pulledCard.name,
           preset: pulledCard.preset,
           foilColor: pulledCard.foilColor,
-          width: 185,
+          width: pullWidth,
           radius: 13,
-          tiltMax: 14,
+          tiltMax: window.innerWidth <= 768 ? 8 : 14,
           hoverScale: 1.04,
           idle: false,
           shadow: false,
@@ -1240,9 +1240,9 @@ export default function AlbumView({ onBackToInicio }) {
       }
 
       if (didHorizontalSwipe && swipeDeltaX < -38) {
-        goToCarouselIndex(carouselIndex + 1, 1, true)
+        stepUnlockedIndex(1)
       } else if (didHorizontalSwipe && swipeDeltaX > 38) {
-        goToCarouselIndex(carouselIndex - 1, -1, true)
+        stepUnlockedIndex(-1)
       } else if (pocketPopBoxEl) {
         pocketPopBoxEl.style.transition = `transform 0.2s ${SMOOTH_EASE}`
         pocketPopBoxEl.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)'
@@ -1283,8 +1283,8 @@ export default function AlbumView({ onBackToInicio }) {
     const onKeyDown = (e) => {
       if (!detailModal?.classList.contains('is-open')) return
       if (e.key === 'Escape') closeCardDetail()
-      else if (e.key === 'ArrowLeft') goToCarouselIndex(carouselIndex - 1, -1, true)
-      else if (e.key === 'ArrowRight') goToCarouselIndex(carouselIndex + 1, 1, true)
+      else if (e.key === 'ArrowLeft') stepUnlockedIndex(-1)
+      else if (e.key === 'ArrowRight') stepUnlockedIndex(1)
     }
 
     const onVisibilityChange = () => {
@@ -1426,6 +1426,46 @@ export default function AlbumView({ onBackToInicio }) {
         }}
       ></div>
 
+            <style>{`
+        @media (max-width: 768px) {
+          .album-section-page .cards-grid {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.75rem !important;
+          }
+          .album-section-page .card-slot {
+            min-width: 0 !important;
+          }
+          .album-section-page .pack-pulls {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.75rem !important;
+            width: 100% !important;
+            align-items: start !important;
+            justify-items: center !important;
+          }
+          .album-section-page .pack-pull-item {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            gap: 0.45rem !important;
+            width: 100% !important;
+            min-width: 0 !important;
+          }
+          .album-section-page .pack-pull-tag {
+            font-size: 0.72rem !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            max-width: 100% !important;
+          }
+          .album-section-page .pack-modal__box--v2 {
+            max-height: 90vh !important;
+            overflow-y: auto !important;
+          }
+        }
+      `}</style>
       <div className="album-app" style={{ position: 'relative', zIndex: 2, background: 'transparent' }}>
         <header className="album-topbar">
           <div className="album-title-group">
