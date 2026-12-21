@@ -1,4 +1,4 @@
-(() => {
+export function initNeonGlyphs() {
   const MAX_COLORS = 8;
   const MAX_CLICKS = 4;
   const MAX_STEPS = 16;
@@ -1017,6 +1017,8 @@ void main() {
   resize();
   wake();
 
+  window.__neonGlyphsResize = resize;
+
   window.__neonGlyphsCleanup = () => {
     alive = false;
     last = 0;
@@ -1025,6 +1027,9 @@ void main() {
       raf = 0;
     }
     detachListeners();
+    try {
+      disposeResources();
+    } catch {}
   };
 
   window.__neonGlyphsResume = () => {
@@ -1038,22 +1043,10 @@ void main() {
       currentContainer !== container ||
       gl.isContextLost()
     ) {
-      alive = false;
-      if (raf) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-      }
-      detachListeners();
       try {
-        disposeResources();
+        if (typeof window.__neonGlyphsCleanup === 'function') window.__neonGlyphsCleanup();
       } catch {}
-      const scriptEl = document.getElementById('neonGlyphsRuntimeScript');
-      if (scriptEl) scriptEl.remove();
-      const freshScript = document.createElement('script');
-      freshScript.id = 'neonGlyphsRuntimeScript';
-      freshScript.src = '/src/legacy/js/neon-glyphs.js';
-      freshScript.async = false;
-      document.head.appendChild(freshScript);
+      initNeonGlyphs();
       return;
     }
 
@@ -1066,4 +1059,4 @@ void main() {
     resize();
     wake();
   };
-})();
+}

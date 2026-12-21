@@ -26,11 +26,21 @@ const BOOSTER_CARDS = [
     image: CARD_LINKS.theNewAbnormal,
     audio: '/assets/music/The Strokes - Selfless (Official Audio).mp3',
   },
+  {
+    id: 'ayer-culie',
+    title: 'Ayer Culie',
+    album: 'Ruloklk · Colección Urbana',
+    rarity: 'HOLO ★',
+    image:
+      CARD_LINKS.ayerCulie ||
+      'https://res.cloudinary.com/ghoav03o/image/upload/v1797887101/Gemini_Generated_Image.jpg',
+    audio: '/assets/music/Ayer culie - Rulo Klk.mp3',
+  },
 ]
 
 export default function AlbumModal({ isOpen, onClose, onSelectTrack }) {
   const galaxyScriptLoadedRef = useRef(false)
-  const [unlockedIds, setUnlockedIds] = useState(['meet-me-in-the-bathroom'])
+  const [unlockedIds, setUnlockedIds] = useState(['meet-me-in-the-bathroom', 'ayer-culie'])
   const [packPulled, setPackPulled] = useState([])
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 })
 

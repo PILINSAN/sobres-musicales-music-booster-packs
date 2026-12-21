@@ -28,6 +28,11 @@ export const PANEL_CONTENT = {
         description: 'Usa el botón inferior para cargar tu pista local y escuchar mientras exploras.'
       },
       {
+        meta: 'AUDIO',
+        title: 'Ayer Culie — Ruloklk',
+        description: 'Carta de Colección Urbana (2024) con arte en Cloudinary.'
+      },
+      {
         meta: 'INTERACCIÓN',
         title: 'Controles',
         description: 'Pasa el mouse sobre la tarjeta para cambiar de portada, haz clic en el fondo para lanzar ondas neón y jala los botones laterales.'

@@ -2,17 +2,27 @@ const PLAYLIST = [
   {
     title: 'Meet Me in the Bathroom',
     artist: 'The Strokes',
-    file: './assets/music/Meet Me in the Bathroom.mp3',
+    file: '/assets/music/Meet Me in the Bathroom.mp3',
   },
   {
     title: 'Going to Babble On (Audio)',
     artist: 'The Strokes',
-    file: './assets/music/The Strokes - Going to Babble On (Audio).mp3',
+    file: '/assets/music/The Strokes - Going to Babble On (Audio).mp3',
   },
   {
     title: 'Selfless (Official Audio)',
     artist: 'The Strokes',
-    file: './assets/music/The Strokes - Selfless (Official Audio).mp3',
+    file: '/assets/music/The Strokes - Selfless (Official Audio).mp3',
+  },
+  {
+    title: 'Ayer Culie',
+    artist: 'Ruloklk',
+    file: '/assets/music/Ayer culie - Rulo Klk.mp3',
+  },
+  {
+    title: 'Me Fui de Vacaciones',
+    artist: 'Bad Bunny',
+    file: '/assets/music/Me Fui de Vacaciones - Bad Bunny.mp3',
   },
 ];
 
@@ -250,6 +260,7 @@ export function initMusicNamida() {
 
     isX2 = false;
     audioPlayer.playbackRate = 1;
+    audioPlayer.volume = 1;
     audioPlayer.pause();
     audioPlayer.currentTime = 0;
     audioPlayer.src = encodeURI(track.file);
@@ -260,7 +271,9 @@ export function initMusicNamida() {
     setStatus(`Pista ${currentIdx + 1}/${PLAYLIST.length}: ${track.title}`);
 
     if (autoplay) {
-      ensureSharedAnalyser(audioPlayer);
+      if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
       audioPlayer
         .play()
         .then(() => {
@@ -294,7 +307,9 @@ export function initMusicNamida() {
       'click',
       (e) => {
         e.preventDefault();
-        ensureSharedAnalyser(audioPlayer);
+        if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().catch(() => {});
+        }
 
         if (!audioPlayer.getAttribute('src')) {
           playTrack(currentIdx, true);
@@ -326,7 +341,9 @@ export function initMusicNamida() {
     if (!audioPlayer.getAttribute('src')) {
       playTrack(currentIdx, true);
     }
-    ensureSharedAnalyser(audioPlayer);
+    if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+      sharedAudioCtx.resume().catch(() => {});
+    }
     isX2 = true;
     audioPlayer.playbackRate = 2;
     if (seekFwdBtn) seekFwdBtn.classList.add('is-holding');
@@ -486,7 +503,6 @@ export function initMusicNamida() {
       (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        ensureSharedAnalyser(audioPlayer);
         if (localObjectUrl) {
           URL.revokeObjectURL(localObjectUrl);
         }

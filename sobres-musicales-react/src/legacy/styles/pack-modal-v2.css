@@ -1,0 +1,476 @@
+/* ===== OPCIÓN 1: SOBRE CERRADO CON RASGADO + TABS ===== */
+.pack-modal__box--v2 {
+  max-width: 680px;
+  width: min(94vw, 680px);
+}
+
+.pack-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 18px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: wrap;
+}
+
+.pack-tab {
+  flex: 1;
+  min-width: 120px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.pack-tab:hover {
+  color: #f8fafc;
+}
+
+.pack-tab.is-active {
+  background: rgba(250, 204, 21, 0.14);
+  border-color: rgba(250, 204, 21, 0.45);
+  color: #fde047;
+}
+
+.pack-tab-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+}
+
+.pack-envelope-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 26px 0 22px;
+}
+
+.pack-envelope {
+  position: relative;
+  width: 215px;
+  height: 300px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  perspective: 900px;
+  display: flex;
+  flex-direction: column;
+  filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.65));
+  transition: transform 0.25s ease;
+}
+
+.pack-envelope:hover {
+  transform: translateY(-6px) rotate(-1.5deg) scale(1.03);
+}
+
+.pack-envelope__flap {
+  position: relative;
+  height: 44px;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(125deg, #1f2937, #4c1d95 45%, #0f172a 85%);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  border-bottom: none;
+  overflow: hidden;
+  transform-origin: left center;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+}
+
+.pack-envelope__tear-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    #fde047 0 8px,
+    transparent 8px 14px
+  );
+  opacity: 0.9;
+}
+
+.pack-envelope__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 16px 20px;
+  border-radius: 0 0 14px 14px;
+  background:
+    linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(167, 139, 250, 0.22), rgba(56, 189, 248, 0.14)),
+    #0f172a;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-top: none;
+  color: #f8fafc;
+  text-align: center;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.pack-envelope__badge {
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: #fde047;
+  font-weight: 700;
+}
+
+.pack-envelope__title {
+  font-size: 1.55rem;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  background: linear-gradient(90deg, #fde047, #f472b6, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pack-envelope__cta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  color: #fef08a;
+}
+
+/* Animación de rasgado al hacer clic */
+.pack-envelope.is-ripping .pack-envelope__flap {
+  transform: translate(34px, -26px) rotate(18deg);
+  opacity: 0;
+}
+
+.pack-envelope.is-ripping .pack-envelope__body {
+  transform: scale(1.06);
+  opacity: 0;
+}
+
+.pack-reveal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.pack-pull-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: packCardPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pack-pull-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.pack-pull-tag.is-new {
+  color: #facc15;
+}
+
+@keyframes packCardPop {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pack-locked-list,
+.pack-owned-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pack-locked-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(148, 163, 184, 0.32);
+}
+
+.pack-locked-silhouette {
+  width: 42px;
+  height: 54px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #64748b;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.pack-locked-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pack-locked-info strong {
+  color: #e2e8f0;
+  font-size: 0.9rem;
+}
+
+.pack-locked-info span {
+  color: #94a3b8;
+  font-size: 0.76rem;
+}
+
+.pack-locked-badge {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.12);
+  color: #fde047;
+}
+
+.pack-owned-hint {
+  margin: 0 0 10px;
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+
+.pack-owned-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.pack-owned-row:hover {
+  background: rgba(250, 204, 21, 0.08);
+  border-color: rgba(250, 204, 21, 0.35);
+}
+
+.pack-owned-check {
+  color: #4ade80;
+  font-weight: 800;
+}
+
+.pack-owned-name {
+  flex: 1;
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.pack-owned-meta {
+  color: #94a3b8;
+  font-size: 0.76rem;
+}
+
+.pack-owned-count {
+  min-width: 34px;
+  text-align: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: rgba(167, 139, 250, 0.2);
+  color: #ddd6fe;
+}
+
+.pack-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 26px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  text-align: center;
+}
+
+.pack-empty-state strong {
+  color: #fde047;
+  font-size: 0.96rem;
+}
+
+.pack-empty-state span {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+/* ===== GRID DEL ÁLBUM: SIEMPRE DE A 4 EN ESCRITORIO ===== */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px 20px;
+  align-items: start;
+}
+
+@media (max-width: 1120px) {
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== DESBLOQUEAR SCROLL VERTICAL (PC TOUCHPAD + CELULAR) ===== */
+html,
+body,
+#root,
+.album-section-page {
+  height: auto !important;
+  min-height: 100vh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.album-app {
+  min-height: 100vh;
+  overflow: visible !important;
+  padding-bottom: 60px;
+}
+
+/* ===== BORDE SUAVE EN CADA CARTA PARA DIFERENCIARLAS ===== */
+.card-slot .holo-card {
+  border-radius: 15px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 12px 28px rgba(0, 0, 0, 0.45);
+  transition: box-shadow 0.25s ease;
+}
+
+.card-slot:hover .holo-card {
+  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.35), 0 16px 34px rgba(0, 0, 0, 0.6);
+}
+
+/* Cartas bloqueadas: no spoilear la imagen ni el nombre */
+.card-slot.is-locked .holo-card {
+  filter: blur(14px) brightness(0.18) saturate(0.2);
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.card-slot.is-locked::after {
+  content: '?';
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 3rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+.card-slot {
+  position: relative;
+}
+
+/* Borde sutil para las cartas de la pila trasera en el detalle */
+.pc-stack-card-back {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* ===== BORDE SUAVE + BLOOM / RESPLANDOR QUE SE MUEVE CON LA CARTA ===== */
+.card-slot .holo-card {
+  border-radius: 15px;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* El rotor es el que se inclina en 3D: al poner el glow aquí, la luz se mueve con la carta */
+.card-slot .holo-card__rotor {
+  border-radius: 15px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--hc-border, #fde047) 28%, transparent),
+    0 0 22px -6px color-mix(in srgb, var(--hc-border, #fde047) 42%, transparent),
+    0 14px 28px rgba(0, 0, 0, 0.45);
+  transition: box-shadow 0.28s ease;
+}
+
+/* Al pasar el mouse o inclinarla, el bloom se enciende un poco más */
+.card-slot:hover .holo-card__rotor,
+.card-slot .holo-card:hover .holo-card__rotor {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--hc-border, #fde047) 55%, transparent),
+    0 0 34px -2px color-mix(in srgb, var(--hc-border, #fde047) 68%, transparent),
+    0 0 60px -10px color-mix(in srgb, var(--hc-border, #fde047) 45%, transparent),
+    0 20px 38px rgba(0, 0, 0, 0.6);
+}
+
+/* Redondear la cara para que no se asomen puntas cuadradas del borde */
+.card-slot .holo-card__face {
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+/* Cartas bloqueadas: sin bloom y sin spoiler */
+.card-slot.is-locked .holo-card {
+  filter: blur(14px) brightness(0.18) saturate(0.2);
+  pointer-events: none;
+}
+
+.card-slot.is-locked .holo-card__rotor {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.card-slot.is-locked::after {
+  content: '?';
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 3rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+.card-slot {
+  position: relative;
+}
+
+/* Mismo toque sutil en la pila trasera del modal */
+.pc-stack-card-back {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 8px 20px rgba(0, 0, 0, 0.45);
+}

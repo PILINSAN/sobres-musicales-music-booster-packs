@@ -43,6 +43,34 @@ const MUSIC_CARDS = [
     snippetStart: 35,
     snippetDuration: 18,
     unlockedByDefault: false
+  },
+  {
+    id: 'card-ayer-culie',
+    name: 'Ayer Culie',
+    artist: 'Ruloklk',
+    hp: 150,
+    preset: 'bursts',
+    foilColor: '#f59e0b',
+    image:
+      CARD_LINKS.ayerCulie ||
+      'https://res.cloudinary.com/ghoav03o/image/upload/v1797887101/Gemini_Generated_Image.jpg',
+    audioFile: '../assets/music/Ayer culie - Rulo Klk.mp3',
+    snippetStart: 18,
+    snippetDuration: 18,
+    unlockedByDefault: true
+  },
+  {
+    id: 'card-me-fui-de-vacaciones',
+    name: 'Me Fui de Vacaciones',
+    artist: 'Bad Bunny',
+    hp: 210,
+    preset: 'cosmos',
+    foilColor: '#38bdf8',
+    image: 'https://res.cloudinary.com/ghoav03o/image/upload/v1797889146/Gemini_Generated_Image_7c995a24a80cff93.jpg',
+    audioFile: '../assets/music/Me Fui de Vacaciones - Bad Bunny.mp3',
+    snippetStart: 36,
+    snippetDuration: 18,
+    unlockedByDefault: true
   }
 ];
 
@@ -571,7 +599,10 @@ function openMysteryPack() {
   if (!packModal || !packPullsEl) return;
   clearPackPulls();
 
-  const shuffled = [...MUSIC_CARDS].sort(() => Math.random() - 0.5).slice(0, 2);
+  const lockedCards = MUSIC_CARDS.filter((c) => !unlockedIds.has(c.id));
+  const unlockedCards = MUSIC_CARDS.filter((c) => unlockedIds.has(c.id));
+  const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+  const shuffled = [...shuffle(lockedCards), ...shuffle(unlockedCards)].slice(0, 2);
   let changed = false;
 
   shuffled.forEach((pulledCard) => {

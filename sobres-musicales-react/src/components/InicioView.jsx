@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { MobileTiltHint } from '../alerts/js'
-import '../legacy/js/neon-glyphs.js'
+import { initNeonGlyphs } from '../legacy/js/neon-glyphs.js'
 import * as slingMod from '../legacy/js/sling-buttons.js'
 import * as namidaMod from '../legacy/js/music-namida.js'
 import * as dockMod from '../legacy/js/music-dock.js'
@@ -150,6 +150,7 @@ export default function InicioView({ onOpenAlbum }) {
       bgLayer.style.width = '100%'
       bgLayer.style.height = '100%'
       bgLayer.style.pointerEvents = 'none'
+      bgLayer.style.zIndex = '0'
 
       bgCanvas.style.display = 'block'
       bgCanvas.style.width = '100%'
@@ -165,16 +166,9 @@ export default function InicioView({ onOpenAlbum }) {
       syncBgCanvasSize()
       resetLegacyBindingFlags(rootRef.current)
 
-      if (typeof window.__neonGlyphsResume === 'function') {
-        try {
-          window.__neonGlyphsResume()
-        } catch {}
-      }
-      if (typeof window.__neonGlyphsResize === 'function') {
-        try {
-          window.__neonGlyphsResize()
-        } catch {}
-      }
+      try {
+        initNeonGlyphs()
+      } catch {}
 
       if (typeof slingMod.initSlingButtons === 'function') {
         try {
@@ -302,7 +296,7 @@ export default function InicioView({ onOpenAlbum }) {
         <span>Álbum</span>
       </button>
 
-      <div className="app">
+      <div className="app" style={{ position: 'relative', zIndex: 1 }}>
         <div id="bgLayer" className="neon-glyphs-container" aria-hidden="true">
           <canvas id="bgCanvas" className="neon-glyphs-canvas"></canvas>
         </div>
