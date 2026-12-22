@@ -256,22 +256,34 @@ function playCardSnippet(card, btnEl) {
   activeCardId = card.id;
   stopSnippetTimer();
 
+  const isFullTrack = card.id === 'card-ayer-culie' || card.id === 'card-me-fui-de-vacaciones';
   snippetAudio.preload = 'auto';
   snippetAudio.src = encodeURI(card.audioFile);
-  snippetAudio.currentTime = card.snippetStart || 0;
-  snippetAudio.play().then(() => {
-    if (btnEl) btnEl.textContent = '❚❚ Pausar';
-    if (currentDetail && currentDetail.id === card.id && detailPlayBtn) {
-      detailPlayBtn.textContent = '❚❚ Pausar';
-    }
-    snippetTimer = setTimeout(() => {
-      snippetAudio.pause();
+  snippetAudio.currentTime = isFullTrack ? 0 : (card.snippetStart || 0);
+  snippetAudio.onended = () => {
+    if (activeCardId === card.id) {
       if (btnEl) btnEl.textContent = '▶ Fragmento';
       if (currentDetail && currentDetail.id === card.id && detailPlayBtn) {
         detailPlayBtn.textContent = '▶ Fragmento';
       }
       activeCardId = null;
-    }, (card.snippetDuration || 18) * 1000);
+    }
+  };
+  snippetAudio.play().then(() => {
+    if (btnEl) btnEl.textContent = '❚❚ Pausar';
+    if (currentDetail && currentDetail.id === card.id && detailPlayBtn) {
+      detailPlayBtn.textContent = '❚❚ Pausar';
+    }
+    if (!isFullTrack) {
+      snippetTimer = setTimeout(() => {
+        snippetAudio.pause();
+        if (btnEl) btnEl.textContent = '▶ Fragmento';
+        if (currentDetail && currentDetail.id === card.id && detailPlayBtn) {
+          detailPlayBtn.textContent = '▶ Fragmento';
+        }
+        activeCardId = null;
+      }, (card.snippetDuration || 18) * 1000);
+    }
   }).catch(() => {
     if (btnEl) btnEl.textContent = '▶ Fragmento';
   });

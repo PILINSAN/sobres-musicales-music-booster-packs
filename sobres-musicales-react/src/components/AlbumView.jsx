@@ -590,7 +590,8 @@ export default function AlbumView({ onBackToInicio }) {
     const startSnippetForCard = (card) => {
       if (!card || !snippetAudio || !card.audioFile || document.hidden) return
       const currentDetail = getCurrentDetailCard()
-      const startSec = Number(card.snippetStart) || 0
+      const isFullTrack = card.id === 'card-ayer-culie' || card.id === 'card-me-fui-de-vacaciones'
+      const startSec = isFullTrack ? 0 : Number(card.snippetStart) || 0
       const durationSec = Number(card.snippetDuration) || 18
       const endSec = startSec + durationSec
       const fadeOutStartSec = Math.max(startSec + 0.5, endSec - FADE_OUT_SEC)
@@ -613,6 +614,7 @@ export default function AlbumView({ onBackToInicio }) {
 
       const onTimeUpdate = () => {
         if (activeCardId !== card.id || snippetAudio.paused) return
+        if (isFullTrack) return
         if (snippetAudio.currentTime >= endSec) {
           stopAudioImmediate()
           return
@@ -641,6 +643,9 @@ export default function AlbumView({ onBackToInicio }) {
       snippetAudio.volume = 0.08
       snippetAudio.src = encodeURI(card.audioFile)
       snippetAudio.load()
+      snippetAudio.onended = () => {
+        if (activeCardId === card.id) stopAudioImmediate()
+      }
       snippetAudio
         .play()
         .then(() => {
@@ -652,7 +657,7 @@ export default function AlbumView({ onBackToInicio }) {
             if (detailPlayBtn) detailPlayBtn.textContent = '❚❚ Pausar'
             updateDetailSongStatus(card, true)
           }
-          fadeVolumeTo(TARGET_VOLUME, Math.min(FADE_IN_SEC, durationSec * 0.35))
+          fadeVolumeTo(TARGET_VOLUME, Math.min(FADE_IN_SEC, isFullTrack ? 1.5 : durationSec * 0.35))
         })
         .catch(onAudioError)
     }

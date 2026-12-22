@@ -1,7 +1,7 @@
-// Helper para asegurar que en celular solo se reproduzca un fragmento de cada canción
-export function playAudioSnippet(audioEl, { start = 0, duration = 22 } = {}) {
+// Helper para reproducir la canción completa (sin cortar por fragmento)
+export function playAudioSnippet(audioEl, { start = 0, duration = 22, fullTrack = true } = {}) {
   if (!audioEl) return () => {};
-  const safeStart = Math.max(0, Number(start) || 0);
+  const safeStart = fullTrack ? 0 : Math.max(0, Number(start) || 0);
   const safeDuration = Math.max(3, Number(duration) || 22);
   let timer = null;
 
@@ -15,6 +15,7 @@ export function playAudioSnippet(audioEl, { start = 0, duration = 22 } = {}) {
   };
 
   const onTimeUpdate = () => {
+    if (fullTrack) return;
     if (audioEl.currentTime >= safeStart + safeDuration) {
       audioEl.pause();
       audioEl.currentTime = safeStart;
@@ -24,16 +25,22 @@ export function playAudioSnippet(audioEl, { start = 0, duration = 22 } = {}) {
 
   const seekAndPlay = () => {
     try {
-      audioEl.currentTime = Math.min(safeStart, Math.max(0, (audioEl.duration || safeStart) - 1));
+      if (safeStart > 0) {
+        audioEl.currentTime = Math.min(safeStart, Math.max(0, (audioEl.duration || safeStart) - 1));
+      } else {
+        audioEl.currentTime = 0;
+      }
     } catch {
       // En algunos navegadores móviles hay que esperar metadata
     }
     audioEl.play().catch(() => {});
-    audioEl.addEventListener('timeupdate', onTimeUpdate);
-    timer = setTimeout(() => {
-      audioEl.pause();
-      stop();
-    }, (safeDuration + 1.5) * 1000);
+    if (!fullTrack) {
+      audioEl.addEventListener('timeupdate', onTimeUpdate);
+      timer = setTimeout(() => {
+        audioEl.pause();
+        stop();
+      }, (safeDuration + 1.5) * 1000);
+    }
   };
 
   if (audioEl.readyState >= 1) {
