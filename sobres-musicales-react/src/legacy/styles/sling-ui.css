@@ -287,3 +287,369 @@
     font-size: 14px;
   }
 }
+
+/* === HOLOGRAMA VACÍO Y ALERTA === */
+.holo-empty-overlay {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  pointer-events: none;
+}
+
+.holo-empty-box {
+  pointer-events: auto;
+  width: min(440px, 100%);
+  background: rgba(9, 13, 24, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px dashed rgba(250, 204, 21, 0.55);
+  border-radius: 20px;
+  padding: 26px 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.holo-empty-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #fde047;
+  background: rgba(250, 204, 21, 0.12);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.holo-empty-box h2 {
+  font-size: 20px;
+  color: #f8fafc;
+}
+
+.holo-empty-box p {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+/* === APARTADO DE 3 FOTOS EXACTAS === */
+.holo-uploader-card {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(166, 243, 250, 0.22);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.holo-uploader-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.holo-uploader-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.holo-status-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.holo-status-pill.is-pending {
+  color: #fde047;
+  background: rgba(250, 204, 21, 0.12);
+  border-color: rgba(250, 204, 21, 0.35);
+}
+
+.holo-status-pill.is-ready {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.12);
+  border-color: rgba(74, 222, 128, 0.35);
+}
+
+.holo-inline-alert {
+  font-size: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+
+.holo-inline-alert.is-warn {
+  color: #fef08a;
+  background: rgba(202, 138, 4, 0.16);
+  border-color: rgba(250, 204, 21, 0.35);
+}
+
+.holo-inline-alert.is-ok {
+  color: #bbf7d0;
+  background: rgba(22, 163, 74, 0.16);
+  border-color: rgba(74, 222, 128, 0.35);
+}
+
+.holo-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.holo-slot {
+  background: rgba(9, 13, 24, 0.85);
+  border: 1px dashed rgba(148, 163, 184, 0.35);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.holo-slot.has-image {
+  border-style: solid;
+  border-color: rgba(166, 243, 250, 0.45);
+}
+
+.holo-slot-header {
+  font-size: 11px;
+  font-weight: 700;
+  color: #e2e8f0;
+  text-align: center;
+}
+
+.holo-slot-preview {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.9);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.holo-slot-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.holo-slot-empty {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.holo-slot-btns {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.holo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.holo-btn:active {
+  transform: scale(0.96);
+}
+
+.holo-btn--primary {
+  background: #a6f3fa;
+  color: #070911;
+  border-color: #a6f3fa;
+}
+
+.holo-btn--upload {
+  flex: 1;
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+}
+
+.holo-btn--danger {
+  background: rgba(220, 38, 38, 0.18);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fecaca;
+}
+
+.holo-btn--ghost {
+  background: transparent;
+  color: #cbd5e1;
+}
+
+/* === ARREGLO DE VISTA Y SWIPE EN CELULAR === */
+@media (max-width: 768px) {
+  .pages-viewport {
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .page-dots {
+    top: max(12px, env(safe-area-inset-top));
+    left: 12px;
+    transform: none;
+    max-width: calc(100vw - 118px);
+    padding: 4px 6px;
+    gap: 2px;
+  }
+
+  .page-dot {
+    font-size: 10.5px;
+    padding: 5px 8px;
+  }
+
+  .page-slide {
+    padding: 62px 12px 142px;
+    align-items: flex-start;
+  }
+
+  .page-slide--stage {
+    padding: 62px 12px 142px;
+    align-items: center;
+  }
+
+  .page-shell {
+    padding: 16px;
+    border-radius: 16px;
+    max-height: calc(100dvh - 180px);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .holo-slots-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .holo-slot {
+    padding: 8px 6px;
+  }
+
+  .holo-slot-header {
+    font-size: 9.5px;
+  }
+
+  .holo-btn {
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+}
+
+
+/* === ALERTA FLOTANTE "AGREGAR FOTO" SOBRE EL LENTICULAR === */
+.holo-floating-alert {
+  position: absolute;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(9, 13, 24, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(166, 243, 250, 0.45);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(166, 243, 250, 0.18);
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.holo-floating-alert:hover {
+  transform: translateX(-50%) translateY(-2px);
+  border-color: rgba(234, 111, 224, 0.75);
+  background: rgba(15, 23, 42, 0.94);
+}
+
+.holo-floating-alert:active {
+  transform: translateX(-50%) scale(0.96);
+}
+
+.holo-floating-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 10px #fde047;
+  animation: holoPulse 1.4s ease-in-out infinite;
+}
+
+.holo-floating-arrow {
+  color: #a6f3fa;
+  font-size: 14px;
+}
+
+@keyframes holoPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+@media (max-width: 768px) {
+  .holo-floating-alert {
+    bottom: 168px;
+    padding: 8px 14px;
+    font-size: 11.5px;
+  }
+}
+
+
+/* === RESALTADO AL REDIRIGIR DESDE "AGREGAR FOTO" === */
+.holo-uploader-card {
+  scroll-margin-top: 16px;
+}
+
+.holo-uploader-card.is-highlighted {
+  animation: holoCardFlash 1.2s ease-out;
+}
+
+@keyframes holoCardFlash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(166, 243, 250, 0.7);
+    border-color: #a6f3fa;
+  }
+  50% {
+    box-shadow: 0 0 24px 4px rgba(166, 243, 250, 0.4);
+    border-color: #ea6fe0;
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(166, 243, 250, 0);
+    border-color: rgba(166, 243, 250, 0.22);
+  }
+}

@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { mountGalaxyBackground } from '../legacy/js/galaxy-bg.js'
+import ParticleRays from './ParticleRays.jsx'
 import { mountHoloCard } from '../legacy/js/holo-webgl.js'
 import { CARD_LINKS } from '../config/cardLinks.js'
 import '../legacy/styles/pack-modal-v2.css'
@@ -8,6 +9,7 @@ const STORAGE_KEY = 'strokes_music_album_unlocked_v2'
 const CUSTOM_CARDS_KEY = 'sobres_musicales_custom_cards_v1'
 const COUNTS_STORAGE_KEY = 'strokes_music_album_counts_v2'
 const PACK_COOLDOWN_KEY = 'strokes_music_pack_next_open_v1'
+const THEME_STORAGE_KEY = 'strokes_music_theme_v1'
 const PACK_COOLDOWN_MS = 24 * 60 * 60 * 1000 // 24 horas en milisegundos
 const COLORFUL_STARS = ['#fde047', '#38bdf8', '#f472b6', '#a78bfa']
 const MAX_VISIBLE_BACK_CARDS = 4
@@ -161,6 +163,25 @@ const preloadAlbumImages = () => {
 
 export default function AlbumView({ onBackToInicio }) {
   const rootRef = useRef(null)
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
+    } catch {
+      return 'dark'
+    }
+  })
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === 'light' ? 'dark' : 'light'
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next)
+      } catch {
+        // Ignorar
+      }
+      return next
+    })
+  }
 
   useEffect(() => {
     const root = rootRef.current
@@ -310,25 +331,7 @@ export default function AlbumView({ onBackToInicio }) {
 
     const renderTimerBoxes = (ms) => {
       const { hh, mm, ss } = getCooldownParts(ms)
-      const boxStyle = [
-        'display:inline-flex',
-        'align-items:center',
-        'justify-content:center',
-        'min-width:2.35rem',
-        'padding:0.28rem 0.45rem',
-        'border-radius:10px',
-        'border:1px solid rgba(250,204,21,0.45)',
-        'background:rgba(15,23,42,0.75)',
-        'color:#fde047',
-        'font-weight:800',
-        'font-size:0.95rem',
-        'font-variant-numeric:tabular-nums',
-        'letter-spacing:0.06em',
-        'line-height:1',
-        'box-shadow:inset 0 1px 0 rgba(255,255,255,0.08)',
-      ].join(';')
-      const sepStyle = 'color:rgba(255,255,255,0.55);font-weight:800;font-size:0.95rem;margin:0 0.1rem;'
-      return `<span style="display:inline-flex;align-items:center;gap:0.15rem;margin-top:0.2rem;"><span style="${boxStyle}">${hh}</span><span style="${sepStyle}">:</span><span style="${boxStyle}">${mm}</span><span style="${sepStyle}">:</span><span style="${boxStyle}">${ss}</span></span>`
+      return `<span class="pack-timer-boxes"><span class="pack-timer-box">${hh}</span><span class="pack-timer-sep">:</span><span class="pack-timer-box">${mm}</span><span class="pack-timer-sep">:</span><span class="pack-timer-box">${ss}</span></span>`
     }
 
     const stopCooldownTicker = () => {
@@ -419,10 +422,15 @@ export default function AlbumView({ onBackToInicio }) {
       if (!rootEl) return
       rootEl.querySelectorAll('img').forEach((img) => {
         img.loading = 'eager'
-        img.decoding = 'sync'
+        img.decoding = 'async'
+        img.crossOrigin = 'anonymous'
         img.style.transition = 'none'
         img.style.opacity = '1'
         img.style.visibility = 'visible'
+        img.style.width = '100%'
+        img.style.height = 'auto'
+        img.style.display = 'block'
+        img.style.objectFit = 'contain'
       })
     }
 
@@ -714,10 +722,11 @@ export default function AlbumView({ onBackToInicio }) {
       const foil = card.foilColor || '#fde047'
       detailCardHost.style.setProperty('--hc-border', foil)
 
-      MUSIC_CARDS.forEach((c) => {
-        const entry = getOrCreateDetailSlot(c)
-        entry.wrap.style.display = c.id === card.id ? 'flex' : 'none'
+      detailSlots.forEach((entry, id) => {
+        entry.wrap.style.display = id === card.id ? 'flex' : 'none'
       })
+      const activeEntry = getOrCreateDetailSlot(card)
+      activeEntry.wrap.style.display = 'flex'
 
       animateSmoothCardSwap(direction)
     }
@@ -806,7 +815,6 @@ export default function AlbumView({ onBackToInicio }) {
       const idx = MUSIC_CARDS.findIndex((c) => c.id === cardId)
       carouselIndex = idx >= 0 ? idx : 0
       setActivePane('cards')
-      MUSIC_CARDS.forEach((c) => getOrCreateDetailSlot(c))
       ensureBackCardPool()
       detailModal.classList.add('is-open')
       goToCarouselIndex(carouselIndex, 0, true)
@@ -844,22 +852,41 @@ export default function AlbumView({ onBackToInicio }) {
       slot.appendChild(holoHost)
       slot.appendChild(meta)
 
-      const gridCardWidth = window.innerWidth >= 769 ? 255 : Math.max(135, Math.floor((window.innerWidth - 48) / 2))
+      const isMobileGrid = window.innerWidth <= 768
+      const gridCardWidth = isMobileGrid
+        ? Math.max(135, Math.floor((window.innerWidth - 48) / 2))
+        : 255
 
-      const unmount = mountHoloCard(holoHost, {
-        image: card.image,
-        alt: card.name,
-        preset: card.preset,
-        foilColor: card.foilColor,
-        width: gridCardWidth,
-        radius: 14,
-        tiltMax: window.innerWidth <= 768 ? 8 : 14,
-        hoverScale: 1.04,
-        idle: false,
-        shadow: false,
-      })
-
-      tuneImagesImmediate(holoHost)
+      let unmount = () => {}
+      if (isMobileGrid) {
+        const img = document.createElement('img')
+        img.src = encodeURI(card.image)
+        img.alt = card.name
+        img.loading = 'eager'
+        img.decoding = 'async'
+        img.style.width = '100%'
+        img.style.height = 'auto'
+        img.style.display = 'block'
+        img.style.borderRadius = '14px'
+        img.style.objectFit = 'contain'
+        img.style.border = `1px solid ${card.foilColor || 'rgba(255,255,255,0.22)'}`
+        img.style.boxShadow = '0 10px 24px rgba(0,0,0,0.35)'
+        holoHost.appendChild(img)
+      } else {
+        unmount = mountHoloCard(holoHost, {
+          image: card.image,
+          alt: card.name,
+          preset: card.preset,
+          foilColor: card.foilColor,
+          width: gridCardWidth,
+          radius: 14,
+          tiltMax: 14,
+          hoverScale: 1.04,
+          idle: false,
+          shadow: false,
+        })
+        tuneImagesImmediate(holoHost)
+      }
 
       entry = { slot, holoHost, label, unmount }
       mountedCards.set(card.id, entry)
@@ -943,7 +970,7 @@ export default function AlbumView({ onBackToInicio }) {
       }
       if (packEnvelopeCtaEl) {
         if (isComplete) {
-          packEnvelopeCtaEl.textContent = 'Álbum completo ✓'
+          packEnvelopeCtaEl.textContent = 'Álbum completo'
         } else if (isCoolingDown) {
           packEnvelopeCtaEl.textContent = `Espera ${formatCooldown(remainingMs)}`
         } else {
@@ -954,14 +981,14 @@ export default function AlbumView({ onBackToInicio }) {
         openAnotherPackBtn.disabled = isDisabled
         openAnotherPackBtn.style.display = isComplete ? 'none' : ''
         openAnotherPackBtn.textContent = isCoolingDown
-          ? `⏳ ${formatCooldown(remainingMs)}`
-          : '◈ Abrir otro sobre'
+          ? `${formatCooldown(remainingMs)}`
+          : 'Abrir otro sobre'
       }
       if (openPackBtn) {
         if (isCoolingDown) {
-          openPackBtn.textContent = `⏳ ${formatCooldown(remainingMs)}`
+          openPackBtn.textContent = `${formatCooldown(remainingMs)}`
         } else {
-          openPackBtn.textContent = '◈ Abrir sobre'
+          openPackBtn.textContent = 'Abrir sobre'
         }
       }
     }
@@ -979,7 +1006,7 @@ export default function AlbumView({ onBackToInicio }) {
         if (lockedCards.length === 0) {
           const done = document.createElement('div')
           done.className = 'pack-empty-state'
-          done.innerHTML = '<strong>¡Colección completa!</strong><span>Ya desbloqueaste las ' + MUSIC_CARDS.length + ' cartas del álbum.</span>'
+          done.innerHTML = '<strong class="pack-complete-title">¡Colección completa!</strong><span class="pack-complete-sub">Ya tienes todas las cartas (' + MUSIC_CARDS.length + '/' + MUSIC_CARDS.length + '). ¡Pronto llegarán nuevos sobres!</span>'
           packLockedList.appendChild(done)
         } else {
           lockedCards.forEach(() => {
@@ -1012,7 +1039,7 @@ export default function AlbumView({ onBackToInicio }) {
             chip.type = 'button'
             chip.className = 'pack-owned-row'
             chip.innerHTML = `
-              <span class="pack-owned-check">✓</span>
+              <img class="pack-owned-thumb" src="${encodeURI(card.image)}" alt="${card.name}" loading="eager" />
               <span class="pack-owned-name">${card.name}</span>
               <span class="pack-owned-meta">${card.artist}</span>
               <span class="pack-owned-count">×${count}</span>
@@ -1329,31 +1356,6 @@ export default function AlbumView({ onBackToInicio }) {
     startCooldownTicker()
     setSection('music')
 
-    const isMobile = window.innerWidth <= 768
-    const unmountGalaxy = galaxyHost
-      ? mountGalaxyBackground(galaxyHost, {
-          density: isMobile ? 0.5 : 0.9,
-          glowIntensity: 0.25,
-          flareIntensity: 1.0,
-          starSpeed: 0.45,
-          starSize: 1,
-          starColors: COLORFUL_STARS,
-          saturation: 0.9,
-          twinkleIntensity: 0.3,
-          speed: 1,
-          rotationSpeed: 0.08,
-          layers: isMobile ? 2 : 3,
-          direction: 'forward',
-          mouseInteraction: false,
-          mouseRepulsion: false,
-          repulsionStrength: 0,
-          clickWarp: false,
-          hueShift: 140,
-          opacity: 1,
-          dpr: 1,
-        })
-      : () => {}
-
     return () => {
       stopCooldownTicker()
       stopAudioImmediate()
@@ -1381,7 +1383,6 @@ export default function AlbumView({ onBackToInicio }) {
       })
       mountedCards.clear()
       if (gridEl) gridEl.innerHTML = ''
-      unmountGalaxy()
 
       sectionTabsEl?.removeEventListener('click', onSectionClick)
       filtersEl?.removeEventListener('click', onFilterClick)
@@ -1409,22 +1410,90 @@ export default function AlbumView({ onBackToInicio }) {
     }
   }, [onBackToInicio])
 
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root || theme === 'light') return
+    const galaxyHost = root.querySelector('#galaxyBg')
+    if (!galaxyHost) return
+
+    const isMobile = window.innerWidth <= 768
+    const unmountGalaxy = mountGalaxyBackground(galaxyHost, {
+      density: isMobile ? 0.28 : 0.5,
+      glowIntensity: 0.2,
+      flareIntensity: 0.75,
+      starSpeed: 0.22,
+      starSize: 0.95,
+      starColors: COLORFUL_STARS,
+      saturation: 0.85,
+      twinkleIntensity: 0.22,
+      speed: 0.7,
+      rotationSpeed: 0.04,
+      layers: isMobile ? 1 : 2,
+      direction: 'forward',
+      mouseInteraction: false,
+      mouseRepulsion: false,
+      repulsionStrength: 0,
+      clickWarp: false,
+      hueShift: 140,
+      opacity: 1,
+      dpr: 1,
+    })
+
+    return () => {
+      unmountGalaxy()
+    }
+  }, [theme])
+
   return (
-    <div className="album-section-page" ref={rootRef}>
-      <div
-        id="galaxyBg"
-        className="galaxy-bg-layer"
-        aria-hidden="true"
-        style={{
-          position: 'fixed',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          zIndex: 0,
-          backgroundColor: '#050508',
-          pointerEvents: 'none',
-        }}
-      ></div>
+    <div className={`album-section-page ${theme === "light" ? "is-light-theme" : "is-dark-theme"}`} ref={rootRef}>
+      {theme === 'light' ? (
+        <div
+          className="day-rays-bg-layer"
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            zIndex: 0,
+            background: 'linear-gradient(180deg, #fffbeb 0%, #fef9c3 38%, #f8fafc 100%)',
+            pointerEvents: 'none',
+            overflow: 'hidden',
+          }}
+        >
+          <ParticleRays
+            color="#f59e0b"
+            particleColor="#fde047"
+            intensity={0.9}
+            spread={1.35}
+            length={1.25}
+            originX={0.5}
+            angle={0}
+            rayCount={10}
+            particleCount={typeof window !== 'undefined' && window.innerWidth <= 768 ? 2200 : 5200}
+            particleSize={1.15}
+            speed={0.8}
+            intro
+            introDuration={1.1}
+            lightMode={true}
+          />
+        </div>
+      ) : (
+        <div
+          id="galaxyBg"
+          className="galaxy-bg-layer"
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            zIndex: 0,
+            backgroundColor: '#050508',
+            pointerEvents: 'none',
+          }}
+        ></div>
+      )}
 
             <style>{`
         @media (max-width: 768px) {
@@ -1465,6 +1534,319 @@ export default function AlbumView({ onBackToInicio }) {
             overflow-y: auto !important;
           }
         }
+
+        /* === NUEVO DISEÑO CENTRO DE SOBRES (estilo referencia) === */
+        .album-section-page .pack-modal__box--v2 {
+          background: #f8fafc !important;
+          color: #0f172a !important;
+          border: 1px solid #e2e8f0 !important;
+          border-radius: 22px !important;
+          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35) !important;
+          padding: 1.25rem !important;
+        }
+        .album-section-page .pack-modal__header .album-tag {
+          color: #475569 !important;
+          letter-spacing: 0.08em !important;
+        }
+        .album-section-page .pack-modal__header h2 {
+          color: #0f172a !important;
+          font-weight: 800 !important;
+        }
+        .album-section-page #closePackModalBtn {
+          background: #f1f5f9 !important;
+          color: #334155 !important;
+          border: 1px solid #cbd5e1 !important;
+        }
+        .album-section-page #closePackModalBtn:hover {
+          background: #e2e8f0 !important;
+        }
+        .album-section-page .pack-tabs {
+          background: #ffffff !important;
+          border: 1px solid #e2e8f0 !important;
+          border-radius: 16px !important;
+          padding: 0.45rem !important;
+          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+          gap: 0.5rem !important;
+        }
+        .album-section-page .pack-tab {
+          color: #475569 !important;
+          background: transparent !important;
+          border: 1px solid transparent !important;
+          border-radius: 12px !important;
+          font-weight: 600 !important;
+        }
+        .album-section-page .pack-tab.is-active {
+          background: #1e293b !important;
+          color: #ffffff !important;
+          border-color: #1e293b !important;
+        }
+        .album-section-page .pack-tab-count {
+          background: #e2e8f0 !important;
+          color: #0f172a !important;
+          border-radius: 999px !important;
+          padding: 0.1rem 0.48rem !important;
+          font-weight: 800 !important;
+        }
+        .album-section-page .pack-tab.is-active .pack-tab-count {
+          background: rgba(255,255,255,0.2) !important;
+          color: #ffffff !important;
+        }
+
+        /* Sobre horizontal metálico/holográfico con bordes dentados */
+        .album-section-page .pack-envelope-stage {
+          padding: 0.75rem 0 !important;
+        }
+        .album-section-page .pack-envelope {
+          width: 100% !important;
+          max-width: 440px !important;
+          min-height: 165px !important;
+          border-radius: 12px !important;
+          border: 1px solid #cbd5e1 !important;
+          background: linear-gradient(
+            125deg,
+            #e2e8f0 0%,
+            #f8fafc 18%,
+            #dbeafe 34%,
+            #fce7f3 50%,
+            #dcfce7 66%,
+            #fef9c3 82%,
+            #e2e8f0 100%
+          ) !important;
+          box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+          position: relative !important;
+          overflow: hidden !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          padding: 1.15rem 1.75rem !important;
+          color: #0f172a !important;
+        }
+        .album-section-page .pack-envelope::before,
+        .album-section-page .pack-envelope::after {
+          content: '' !important;
+          position: absolute !important;
+          top: 0 !important;
+          bottom: 0 !important;
+          width: 18px !important;
+          background: repeating-linear-gradient(
+            to bottom,
+            rgba(148, 163, 184, 0.55) 0px,
+            rgba(148, 163, 184, 0.55) 3px,
+            rgba(255, 255, 255, 0.75) 3px,
+            rgba(255, 255, 255, 0.75) 6px
+          ) !important;
+          pointer-events: none !important;
+        }
+        .album-section-page .pack-envelope::before {
+          left: 0 !important;
+          border-right: 1px solid rgba(148, 163, 184, 0.4) !important;
+        }
+        .album-section-page .pack-envelope::after {
+          right: 0 !important;
+          border-left: 1px solid rgba(148, 163, 184, 0.4) !important;
+        }
+        .album-section-page .pack-envelope__flap {
+          display: none !important;
+        }
+        .album-section-page .pack-envelope__body {
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: center !important;
+          justify-content: center !important;
+          gap: 0.4rem !important;
+          padding: 0 !important;
+          background: transparent !important;
+          text-align: center !important;
+          color: #0f172a !important;
+        }
+        .album-section-page .pack-envelope__badge {
+          display: none !important;
+        }
+        .album-section-page .pack-envelope__title {
+          font-size: 1.25rem !important;
+          line-height: 1.1 !important;
+          letter-spacing: 0.08em !important;
+          color: #0f172a !important;
+          background: none !important;
+          -webkit-text-fill-color: #0f172a !important;
+          font-weight: 900 !important;
+        }
+        .album-section-page .pack-envelope__title br {
+          display: none !important;
+        }
+        .album-section-page #packEnvelopeSub {
+          color: #334155 !important;
+          font-size: 0.85rem !important;
+          font-weight: 600 !important;
+        }
+        .album-section-page .pack-timer-boxes {
+          display: inline-flex !important;
+          align-items: center !important;
+          gap: 0.25rem !important;
+          margin-top: 0.2rem !important;
+        }
+        .album-section-page .pack-timer-box {
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          min-width: 2.3rem !important;
+          padding: 0.3rem 0.45rem !important;
+          border-radius: 8px !important;
+          border: 1px solid #94a3b8 !important;
+          background: rgba(255, 255, 255, 0.72) !important;
+          color: #0f172a !important;
+          font-weight: 800 !important;
+          font-size: 0.95rem !important;
+          font-variant-numeric: tabular-nums !important;
+          line-height: 1 !important;
+        }
+        .album-section-page .pack-timer-sep {
+          color: #475569 !important;
+          font-weight: 800 !important;
+        }
+        .album-section-page .pack-envelope__cta {
+          color: #1e293b !important;
+          background: transparent !important;
+          border: none !important;
+          padding: 0.15rem 0 0 !important;
+          font-size: 0.84rem !important;
+          font-weight: 600 !important;
+        }
+        .album-section-page .pack-locked-card,
+        .album-section-page .pack-owned-row,
+        .album-section-page .pack-empty-state {
+          background: #ffffff !important;
+          border: 1px solid #e2e8f0 !important;
+          color: #0f172a !important;
+        }
+        .album-section-page .pack-locked-info span,
+        .album-section-page .pack-owned-hint,
+        .album-section-page .pack-owned-meta {
+          color: #475569 !important;
+        }
+        .album-section-page .pack-reveal-header span {
+          color: #0f172a !important;
+          font-weight: 700 !important;
+        }
+
+        /* === MODO DÍA (is-light-theme) === */
+        .album-section-page.is-light-theme {
+          background: transparent !important;
+          color: #0f172a !important;
+          min-height: 100vh !important;
+        }
+        .album-section-page.is-light-theme .galaxy-bg-layer {
+          opacity: 0 !important;
+          transition: opacity 0.25s ease !important;
+        }
+        .album-section-page.is-light-theme .album-tag {
+          color: #64748b !important;
+        }
+        .album-section-page.is-light-theme h1 {
+          color: #0f172a !important;
+        }
+        .album-section-page.is-light-theme .album-stats {
+          background: #f1f5f9 !important;
+          color: #0f172a !important;
+          border: 1px solid #cbd5e1 !important;
+        }
+        .album-section-page.is-light-theme .album-btn {
+          background: #ffffff !important;
+          color: #0f172a !important;
+          border: 1px solid #cbd5e1 !important;
+        }
+        .album-section-page.is-light-theme .album-btn--primary {
+          background: #1e293b !important;
+          color: #ffffff !important;
+          border-color: #1e293b !important;
+        }
+        /* Pestañas Música / Memes con línea de separación en ambos temas */
+        .album-section-page #albumSectionTabs {
+          border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+          padding-bottom: 0 !important;
+          gap: 0 !important;
+        }
+        .album-section-page #albumSectionTabs .album-chip {
+          flex: 1 !important;
+          background: transparent !important;
+          border: none !important;
+          border-bottom: 2px solid transparent !important;
+          border-radius: 0 !important;
+          color: #94a3b8 !important;
+          font-weight: 600 !important;
+          padding: 0.65rem 0.5rem !important;
+        }
+        .album-section-page #albumSectionTabs .album-chip.is-active {
+          color: #fde047 !important;
+          border-bottom-color: #fde047 !important;
+        }
+        .album-section-page.is-light-theme #albumSectionTabs {
+          border-bottom-color: #e2e8f0 !important;
+        }
+        .album-section-page.is-light-theme #albumSectionTabs .album-chip {
+          color: #64748b !important;
+        }
+        .album-section-page.is-light-theme #albumSectionTabs .album-chip.is-active {
+          color: #0f172a !important;
+          border-bottom-color: #0f172a !important;
+        }
+        .album-section-page.is-light-theme #albumFilters .album-chip {
+          background: #ffffff !important;
+          color: #334155 !important;
+          border: 1px solid #cbd5e1 !important;
+        }
+        .album-section-page.is-light-theme #albumFilters .album-chip.is-active {
+          background: #1e293b !important;
+          color: #ffffff !important;
+          border-color: #1e293b !important;
+        }
+        .album-section-page.is-light-theme .card-meta-label {
+          color: #334155 !important;
+        }
+        .album-section-page.is-light-theme #memesComingSoon {
+          background: #ffffff !important;
+          border-color: #cbd5e1 !important;
+          color: #0f172a !important;
+        }
+
+        .album-section-page .pack-owned-thumb {
+          width: 38px !important;
+          height: 52px !important;
+          object-fit: cover !important;
+          border-radius: 6px !important;
+          border: 1px solid #cbd5e1 !important;
+          box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
+          flex-shrink: 0 !important;
+        }
+        .album-section-page .pack-owned-row {
+          display: flex !important;
+          align-items: center !important;
+          gap: 0.75rem !important;
+          padding: 0.5rem 0.75rem !important;
+        }
+        .album-section-page .pack-complete-badge {
+          font-size: 2rem !important;
+          line-height: 1 !important;
+          margin-bottom: 0.25rem !important;
+        }
+        .album-section-page .pack-complete-title {
+          color: #0f172a !important;
+          font-size: 1.05rem !important;
+          font-weight: 800 !important;
+        }
+        .album-section-page .pack-complete-sub {
+          color: #475569 !important;
+          font-size: 0.88rem !important;
+          max-width: 340px !important;
+        }
+        .album-section-page .pack-envelope__body {
+          border: none !important;
+          box-shadow: none !important;
+        }
+        .album-section-page .pack-envelope__title {
+          font-size: 1.5rem !important;
+          letter-spacing: 0.14em !important;
+        }
       `}</style>
       <div className="album-app" style={{ position: 'relative', zIndex: 2, background: 'transparent' }}>
         <header className="album-topbar">
@@ -1474,9 +1856,17 @@ export default function AlbumView({ onBackToInicio }) {
           </div>
 
           <div className="album-controls">
+            <button
+              type="button"
+              className="album-btn album-theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === 'light' ? 'Cambiar a modo noche' : 'Cambiar a modo día'}
+            >
+              {theme === 'light' ? 'Noche' : 'Día'}
+            </button>
             <span className="album-stats" id="albumStats">Cartas: 0 / 0</span>
             <button type="button" className="album-btn album-btn--primary" id="openPackBtn">
-              ◈ Abrir sobre
+              Abrir sobre
             </button>
             <button type="button" className="album-btn" id="backToStartBtn">
               ← Inicio
@@ -1495,7 +1885,7 @@ export default function AlbumView({ onBackToInicio }) {
           }}
         >
           <button type="button" className="album-chip is-active" data-section="music">
-            ♪ Música
+            Música
           </button>
           <button type="button" className="album-chip" data-section="memes">
             ? Memes
@@ -1636,7 +2026,7 @@ export default function AlbumView({ onBackToInicio }) {
 
           <div className="pack-tabs" id="packTabs" role="tablist" aria-label="Secciones del sobre">
             <button type="button" className="pack-tab is-active" data-pack-tab="open" role="tab">
-              ◈ Abrir sobre
+              Abrir sobre
             </button>
             <button type="button" className="pack-tab" data-pack-tab="locked" role="tab">
               Por obtener <span className="pack-tab-count" id="packTabLockedCount">0</span>
@@ -1659,7 +2049,7 @@ export default function AlbumView({ onBackToInicio }) {
                 </span>
                 <span className="pack-envelope__body">
                   <span className="pack-envelope__badge">COLECCIÓN MUSICAL</span>
-                  <strong className="pack-envelope__title">SOBRE<br />HOLO</strong>
+                  <strong className="pack-envelope__title">SOBRE</strong>
                   <span id="packEnvelopeSub" style={{ fontSize: '0.78rem', opacity: 0.9, letterSpacing: '0.04em' }}>
                     3 cartas por descubrir
                   </span>
@@ -1671,7 +2061,7 @@ export default function AlbumView({ onBackToInicio }) {
             <div className="pack-reveal-header" id="packRevealHeader" style={{ display: 'none' }}>
               <span>Cartas reveladas</span>
               <button type="button" className="album-btn album-btn--primary" id="openAnotherPackBtn">
-                ◈ Abrir otro sobre
+                Abrir otro sobre
               </button>
             </div>
 

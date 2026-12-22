@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 
+const STORAGE_KEY = 'holo_custom_images_v1';
 const errBox = document.getElementById('errBox');
 const showErr = (msg) => {
   if (!errBox) return;
@@ -13,11 +14,6 @@ if (!window.__lenticularErrorHandlersAttached) {
   window.addEventListener('unhandledrejection', (e) => showErr('Error async: ' + e.reason));
 }
 
-const IMAGES = [
-  './assets/images/ITI.jpg',
-  './assets/images/TNA.jpg',
-  './assets/images/CDM.jpg'
-];
 const LENSES = 120;
 const MAX_TILT = 24;
 const FLIP_ANGLE = 18;
@@ -28,7 +24,94 @@ const DEG = Math.PI / 180;
 
 const texCache = new Map();
 
+function createPlaceholderTexture(slotLabel, symbol, accentHex) {
+  const size = 512;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+
+  // Fondo oscuro estilizado
+  const grad = ctx.createLinearGradient(0, 0, size, size);
+  grad.addColorStop(0, '#0b1020');
+  grad.addColorStop(0.5, '#111932');
+  grad.addColorStop(1, '#080c18');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  // Cuadrícula sutil
+  ctx.strokeStyle = 'rgba(166, 243, 250, 0.07)';
+  ctx.lineWidth = 1;
+  const step = 32;
+  for (let x = 0; x <= size; x += step) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, size);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= size; y += step) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(size, y);
+    ctx.stroke();
+  }
+
+  // Marco interior redondeado
+  ctx.strokeStyle = accentHex;
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 4;
+  ctx.setLineDash([14, 10]);
+  ctx.strokeRect(28, 28, size - 56, size - 56);
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+
+  // Brillo central radial
+  const rad = ctx.createRadialGradient(size / 2, size / 2 - 14, 10, size / 2, size / 2 - 14, 175);
+  rad.addColorStop(0, 'rgba(166, 243, 250, 0.18)');
+  rad.addColorStop(1, 'rgba(166, 243, 250, 0)');
+  ctx.fillStyle = rad;
+  ctx.fillRect(0, 0, size, size);
+
+  // Signo de interrogación gigante
+  ctx.fillStyle = accentHex;
+  ctx.font = 'bold 240px "JetBrains Mono", Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = accentHex;
+  ctx.shadowBlur = 24;
+  ctx.fillText(symbol, size / 2, size / 2 - 18);
+  ctx.shadowBlur = 0;
+
+  // Etiqueta del ángulo
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
+  ctx.font = 'bold 20px "JetBrains Mono", Consolas, monospace';
+  ctx.fillText(slotLabel, size / 2, size - 68);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function loadStoredImages() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [null, null, null];
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length === 3) {
+      return parsed.map((v) => (typeof v === 'string' && v.trim() ? v : null));
+    }
+  } catch {
+    // Ignorar
+  }
+  return [null, null, null];
+}
+
 function loadCachedTexture(src, onLoad, onError) {
+  if (!src) return;
   if (texCache.has(src)) {
     const cached = texCache.get(src);
     queueMicrotask(() => onLoad(cached));
@@ -36,6 +119,7 @@ function loadCachedTexture(src, onLoad, onError) {
   }
 
   const loader = new THREE.TextureLoader();
+  loader.setCrossOrigin('anonymous');
   loader.load(
     src,
     (tex) => {
@@ -66,7 +150,8 @@ export function initLenticular() {
   const host = document.getElementById('stage');
   if (!host) return;
 
-  host.innerHTML = '';
+  const existingCanvas = host.querySelector('canvas.lenticular-canvas');
+  if (existingCanvas) existingCanvas.remove();
 
   const renderer = new THREE.WebGLRenderer({
     alpha: true,
@@ -79,22 +164,25 @@ export function initLenticular() {
   renderer.setClearColor(0x000000, 0);
 
   const canvas = renderer.domElement;
+  canvas.className = 'lenticular-canvas';
   canvas.style.cssText =
-    'position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab;will-change:transform;';
+    'position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab;will-change:transform;z-index:1;pointer-events:auto;';
   host.appendChild(canvas);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   camera.position.set(0, 0, 3.6);
 
-  const placeholder = new THREE.DataTexture(new Uint8Array([40, 40, 60, 255]), 1, 1);
-  placeholder.needsUpdate = true;
+  // 3 texturas lenticulares vacías con "?" para que SIEMPRE se vea y se mueva
+  const emptyTex0 = createPlaceholderTexture('FOTO 1 · IZQUIERDA', '?', '#6fd6f7');
+  const emptyTex1 = createPlaceholderTexture('FOTO 2 · CENTRO', '?', '#a6f3fa');
+  const emptyTex2 = createPlaceholderTexture('FOTO 3 · DERECHA', '?', '#ea6fe0');
 
   const uniforms = {
-    uFrame0: { value: texCache.get(IMAGES[0]) || placeholder },
-    uFrame1: { value: texCache.get(IMAGES[1]) || placeholder },
-    uFrame2: { value: texCache.get(IMAGES[2]) || placeholder },
-    uCount: { value: IMAGES.length },
+    uFrame0: { value: emptyTex0 },
+    uFrame1: { value: emptyTex1 },
+    uFrame2: { value: emptyTex2 },
+    uCount: { value: 3 },
     uTiltY: { value: 0 },
     uTiltX: { value: 0 },
     uMaxTilt: { value: MAX_TILT * DEG },
@@ -190,6 +278,7 @@ export function initLenticular() {
     uniforms
   });
   const cardMesh = new THREE.Mesh(geometry, cardMat);
+  cardMesh.visible = true; // Siempre visible (con "?" si no hay 3 fotos)
   scene.add(cardMesh);
 
   let rafId = 0;
@@ -212,6 +301,45 @@ export function initLenticular() {
       rafId = requestAnimationFrame(animate);
     }
   }
+
+  function applyImages(imgList) {
+    const valid =
+      Array.isArray(imgList) &&
+      imgList.length === 3 &&
+      imgList.every((v) => typeof v === 'string' && v.trim());
+
+    if (!valid) {
+      uniforms.uFrame0.value = emptyTex0;
+      uniforms.uFrame1.value = emptyTex1;
+      uniforms.uFrame2.value = emptyTex2;
+      cardMesh.visible = true;
+      requestCardRender();
+      return;
+    }
+
+    const loadedFlags = [false, false, false];
+    imgList.forEach((src, i) => {
+      loadCachedTexture(
+        src,
+        (tex) => {
+          if (!alive) return;
+          if (i === 0) uniforms.uFrame0.value = tex;
+          if (i === 1) uniforms.uFrame1.value = tex;
+          if (i === 2) uniforms.uFrame2.value = tex;
+          loadedFlags[i] = true;
+          cardMesh.visible = true;
+          requestCardRender();
+        },
+        () => showErr(`No se pudo cargar la foto ${i + 1}. Prueba con otra imagen.`)
+      );
+    });
+  }
+
+  const onSetImages = (e) => {
+    applyImages(e?.detail?.images);
+  };
+
+  window.addEventListener('lenticular:set-images', onSetImages);
 
   function onDeviceOrientation(e) {
     if (!alive || !isStageVisible || typeof e.gamma !== 'number') return;
@@ -259,20 +387,6 @@ export function initLenticular() {
 
   window.addEventListener('pointerdown', onFirstPointerDown, { once: true, passive: true });
   attachGyroListener();
-
-  IMAGES.forEach((src, i) => {
-    loadCachedTexture(
-      src,
-      (tex) => {
-        if (!alive) return;
-        if (i === 0) uniforms.uFrame0.value = tex;
-        if (i === 1) uniforms.uFrame1.value = tex;
-        if (i === 2) uniforms.uFrame2.value = tex;
-        requestCardRender();
-      },
-      () => showErr(`No se pudo cargar "${src}". Revisa que exista en la carpeta del proyecto.`)
-    );
-  });
 
   const onPointerMove = (e) => {
     if (!alive || e.pointerType !== 'mouse' || !isStageVisible) return;
@@ -333,7 +447,7 @@ export function initLenticular() {
     const h = host.clientHeight || window.innerHeight;
     if (w < 2 || h < 2) return;
     const isMobile = window.innerWidth <= 640;
-    const cardScale = isMobile ? 0.62 : 1;
+    const cardScale = isMobile ? 0.68 : 1;
     cardMesh.scale.set(cardScale, cardScale, 1);
     camera.fov = isMobile ? 38 : 32;
     camera.aspect = w / h;
@@ -347,6 +461,9 @@ export function initLenticular() {
   window.addEventListener('pagechange', onPageChange);
   window.addEventListener('resize', resize);
   resize();
+
+  // Cargar las 3 fotos guardadas si existen, o mostrar el lenticular con "?"
+  applyImages(loadStoredImages());
 
   function animate() {
     rafId = 0;
@@ -365,7 +482,7 @@ export function initLenticular() {
       currentTiltY += diffY * 0.28;
       currentTiltX += diffX * 0.28;
 
-      const mobileLift = window.innerWidth <= 640 ? 0.36 : 0;
+      const mobileLift = window.innerWidth <= 640 ? 0.26 : 0;
       cardMesh.rotation.y = currentTiltY;
       cardMesh.rotation.x = currentTiltX;
       cardMesh.position.x = (currentTiltY / Math.max(MAX_TILT * DEG, 0.01)) * 0.22;
@@ -393,6 +510,7 @@ export function initLenticular() {
       cancelAnimationFrame(rafId);
       rafId = 0;
     }
+    window.removeEventListener('lenticular:set-images', onSetImages);
     window.removeEventListener('pointerdown', onFirstPointerDown);
     window.removeEventListener('deviceorientation', onDeviceOrientation);
     window.removeEventListener('pointermove', onPointerMove);
@@ -400,7 +518,9 @@ export function initLenticular() {
     window.removeEventListener('pagechange', onPageChange);
     window.removeEventListener('resize', resize);
 
-    placeholder.dispose();
+    emptyTex0.dispose();
+    emptyTex1.dispose();
+    emptyTex2.dispose();
     geometry.dispose();
     cardMat.dispose();
     renderer.dispose();

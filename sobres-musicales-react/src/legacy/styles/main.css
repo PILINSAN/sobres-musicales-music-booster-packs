@@ -14,7 +14,7 @@ body {
   color: #e2e8f0;
   font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
   overflow: hidden;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
 }
 
 .app {

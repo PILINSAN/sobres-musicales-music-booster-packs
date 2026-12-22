@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MobileTiltHint } from '../alerts/js'
 import { initNeonGlyphs } from '../legacy/js/neon-glyphs.js'
 import * as slingMod from '../legacy/js/sling-buttons.js'
@@ -7,6 +7,22 @@ import * as dockMod from '../legacy/js/music-dock.js'
 import * as lenticularMod from '../legacy/js/lenticular.js'
 
 const TOTAL_PAGES = 3
+const HOLO_STORAGE_KEY = 'holo_custom_images_v1'
+const SLOT_LABELS = ['Foto 1 · Izquierda', 'Foto 2 · Centro', 'Foto 3 · Derecha']
+
+function loadSavedHoloPhotos() {
+  try {
+    const raw = localStorage.getItem(HOLO_STORAGE_KEY)
+    if (!raw) return [null, null, null]
+    const parsed = JSON.parse(raw)
+    if (Array.isArray(parsed) && parsed.length === 3) {
+      return parsed.map((v) => (typeof v === 'string' && v.trim() ? v : null))
+    }
+  } catch {
+    // Ignorar
+  }
+  return [null, null, null]
+}
 
 function resetLegacyBindingFlags(root) {
   if (!root) return
@@ -38,13 +54,118 @@ function resetLegacyBindingFlags(root) {
 
 export default function InicioView({ onOpenAlbum }) {
   const rootRef = useRef(null)
-  const touchStartRef = useRef({ x: 0, y: 0, lockedHorizontal: false })
+  const uploaderRef = useRef(null)
+  const touchStartRef = useRef({ x: 0, y: 0, active: false, lockedHorizontal: false })
   const currentPageRef = useRef(1)
   const isSyncingRef = useRef(false)
+  const lastPageSwitchRef = useRef(0)
+
+  const [holoPhotos, setHoloPhotos] = useState(() => loadSavedHoloPhotos())
+  const [photoAlert, setPhotoAlert] = useState('')
+  const filledCount = holoPhotos.filter(Boolean).length
+  const isHoloReady = filledCount === 3
+
+  const syncPhotosToLenticular = (nextPhotos) => {
+    try {
+      localStorage.setItem(HOLO_STORAGE_KEY, JSON.stringify(nextPhotos))
+    } catch {
+      // Si el almacenamiento está lleno igual lo mandamos en memoria
+    }
+    window.dispatchEvent(
+      new CustomEvent('lenticular:set-images', {
+        detail: { images: nextPhotos },
+      })
+    )
+  }
+
+  const handleSlotFileChange = (slotIdx, e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      setPhotoAlert('Solo puedes subir archivos de imagen (JPG, PNG, WEBP).')
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : null
+      if (!dataUrl) return
+
+      setHoloPhotos((prev) => {
+        const next = [...prev]
+        next[slotIdx] = dataUrl
+        const count = next.filter(Boolean).length
+        setPhotoAlert(
+          count === 3
+            ? '¡Listo! Ya tienes las 3 fotos exactas. El holograma está activo en Inicio.'
+            : `Te falta${3 - count === 1 ? '' : 'n'} ${3 - count} foto${3 - count === 1 ? '' : 's'} para activar el holograma.`
+        )
+        syncPhotosToLenticular(next)
+        return next
+      })
+    }
+    reader.onerror = () => {
+      setPhotoAlert('No se pudo leer la imagen. Intenta con otra.')
+    }
+    reader.readAsDataURL(file)
+  }
+
+  const handleRemoveSlot = (slotIdx) => {
+    setHoloPhotos((prev) => {
+      const next = [...prev]
+      next[slotIdx] = null
+      setPhotoAlert('Debes tener exactamente 3 fotos para que el holograma funcione.')
+      syncPhotosToLenticular(next)
+      return next
+    })
+  }
+
+  const handleClearAllPhotos = () => {
+    const empty = [null, null, null]
+    setHoloPhotos(empty)
+    setPhotoAlert('Holograma vaciado. Sube 3 fotos exactas para activarlo.')
+    syncPhotosToLenticular(empty)
+  }
+
+  const goToPhotoUploader = () => {
+    const root = rootRef.current
+    if (!root) return
+
+    // 1. Disparamos un clic real en la pestaña "Colección" de #pageDots
+    //    para que sling-buttons.js actualice su estado interno y el track
+    const dots = [...root.querySelectorAll('#pageDots button, #pageDots .page-dot')]
+    const coleccionBtn =
+      dots.find((btn) => (btn.dataset.page ?? btn.dataset.pageBtn) === '0') ||
+      dots.find((btn) => (btn.textContent || '').trim().toLowerCase().includes('colecci'))
+
+    if (coleccionBtn) {
+      coleccionBtn.click()
+    }
+
+    // 2. Aseguramos el cambio en el DOM y en el evento
+    applyPageToDom(0, true)
+
+    // 3. Hacemos scroll directo al recuadro de las 3 fotos y lo resaltamos
+    setTimeout(() => {
+      const card = uploaderRef.current || root.querySelector('#holoUploaderCard')
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        card.classList.remove('is-highlighted')
+        void card.offsetWidth
+        card.classList.add('is-highlighted')
+      }
+    }, 320)
+  }
 
   const applyPageToDom = (targetPage, emitEvent = false) => {
     const clamped = Math.max(0, Math.min(TOTAL_PAGES - 1, Number(targetPage)))
     if (Number.isNaN(clamped)) return
+
+    const now = performance.now()
+    if (now - (lastPageSwitchRef.current || 0) < 280) return
+    lastPageSwitchRef.current = now
 
     currentPageRef.current = clamped
 
@@ -55,7 +176,7 @@ export default function InicioView({ onOpenAlbum }) {
     const slides = [...root.querySelectorAll('.page-slide')]
 
     if (track) {
-      track.style.transition = 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)'
+      track.style.transition = 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)'
       track.style.transform = `translate3d(-${clamped * 100}%, 0, 0)`
     }
 
@@ -164,7 +285,7 @@ export default function InicioView({ onOpenAlbum }) {
     const runInits = () => {
       if (cancelled || !rootRef.current) return
       syncBgCanvasSize()
-      resetLegacyBindingFlags(rootRef.current)
+      // resetLegacyBindingFlags(rootRef.current)
 
       try {
         initNeonGlyphs()
@@ -195,8 +316,6 @@ export default function InicioView({ onOpenAlbum }) {
     }
 
     runInits()
-    reinitTimer = setTimeout(runInits, 60)
-    secondTimer = setTimeout(runInits, 220)
 
     return () => {
       cancelled = true
@@ -225,40 +344,45 @@ export default function InicioView({ onOpenAlbum }) {
   }, [])
 
   const handleTouchStart = (e) => {
+    if (e.target.closest('input, label, button, .namida-bars')) return
     const touch = e.touches?.[0]
     if (!touch) return
     touchStartRef.current = {
       x: touch.clientX,
       y: touch.clientY,
+      active: true,
       lockedHorizontal: false,
     }
   }
 
   const handleTouchMove = (e) => {
+    if (!touchStartRef.current.active) return
     const touch = e.touches?.[0]
     if (!touch) return
     const dx = Math.abs(touch.clientX - touchStartRef.current.x)
     const dy = Math.abs(touch.clientY - touchStartRef.current.y)
-    if (dx > 18 && dx > dy * 1.4) {
+    if (dx > 12 && dx > dy * 1.15) {
       touchStartRef.current.lockedHorizontal = true
     }
   }
 
   const handleTouchEnd = (e) => {
+    if (!touchStartRef.current.active) return
     const touch = e.changedTouches?.[0]
     if (!touch) return
     const dx = touch.clientX - touchStartRef.current.x
     const dy = touch.clientY - touchStartRef.current.y
 
     if (
-      (touchStartRef.current.lockedHorizontal || Math.abs(dx) > 55) &&
-      Math.abs(dx) > Math.abs(dy) * 1.35
+      (touchStartRef.current.lockedHorizontal || Math.abs(dx) > 42) &&
+      Math.abs(dx) > Math.abs(dy) * 1.15
     ) {
       const goingNext = dx < 0
       const nextPage = currentPageRef.current + (goingNext ? 1 : -1)
       applyPageToDom(nextPage, true)
     }
 
+    touchStartRef.current.active = false
     touchStartRef.current.lockedHorizontal = false
   }
 
@@ -310,21 +434,115 @@ export default function InicioView({ onOpenAlbum }) {
           onTouchEnd={handleTouchEnd}
         >
           <div className="pages-track" id="pagesTrack">
+            {/* PÁGINA 0: COLECCIÓN + CARGADOR DE EXACTAMENTE 3 FOTOS */}
             <section className="page-slide" data-page="0" data-label="Colección">
               <div className="page-shell">
                 <header className="page-header">
-                  <span className="page-tag">01 · COLECCIÓN</span>
-                  <h1 id="leftTitle">Álbumes &amp; Arte</h1>
-                  <p>Desliza hacia la derecha con el botón elástico para ir a Inicio o Música.</p>
+                  <span className="page-tag">01 · COLECCIÓN &amp; HOLOGRAMA</span>
+                  <h1 id="leftTitle">Configurar Holograma (3 Fotos)</h1>
+                  <p>
+                    Sube <strong>exactamente 3 fotos</strong> para activar el efecto lenticular en Inicio.
+                  </p>
                 </header>
+
+                <div className="holo-uploader-card" id="holoUploaderCard" ref={uploaderRef}>
+                  <div className="holo-uploader-top">
+                    <span className={`holo-status-pill ${isHoloReady ? 'is-ready' : 'is-pending'}`}>
+                      {isHoloReady ? '✓ 3/3 listas · Holograma activo' : `${filledCount}/3 fotos cargadas`}
+                    </span>
+                    <div className="holo-uploader-actions">
+                      {isHoloReady && (
+                        <button
+                          type="button"
+                          className="holo-btn holo-btn--primary"
+                          onClick={() => applyPageToDom(1, true)}
+                        >
+                          Ver holograma →
+                        </button>
+                      )}
+                      {filledCount > 0 && (
+                        <button
+                          type="button"
+                          className="holo-btn holo-btn--ghost"
+                          onClick={handleClearAllPhotos}
+                        >
+                          Vaciar
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {photoAlert && (
+                    <div className={`holo-inline-alert ${isHoloReady ? 'is-ok' : 'is-warn'}`} role="alert">
+                      {photoAlert}
+                    </div>
+                  )}
+
+                  <div className="holo-slots-grid">
+                    {SLOT_LABELS.map((label, idx) => {
+                      const src = holoPhotos[idx]
+                      return (
+                        <div key={label} className={`holo-slot ${src ? 'has-image' : ''}`}>
+                          <div className="holo-slot-header">{label}</div>
+                          <div className="holo-slot-preview">
+                            {src ? (
+                              <img src={src} alt={label} />
+                            ) : (
+                              <span className="holo-slot-empty">Vacía</span>
+                            )}
+                          </div>
+                          <div className="holo-slot-btns">
+                            <label className="holo-btn holo-btn--upload" htmlFor={`holoFileInput_${idx}`}>
+                              {src ? 'Cambiar' : 'Subir foto'}
+                            </label>
+                            <input
+                              id={`holoFileInput_${idx}`}
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => handleSlotFileChange(idx, e)}
+                            />
+                            {src && (
+                              <button
+                                type="button"
+                                className="holo-btn holo-btn--danger"
+                                onClick={() => handleRemoveSlot(idx)}
+                                aria-label={`Quitar ${label}`}
+                              >
+                                Quitar
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+
                 <div className="page-grid" id="leftContent"></div>
               </div>
             </section>
 
+            {/* PÁGINA 1: INICIO / HOLOGRAMA */}
             <section className="page-slide page-slide--stage" data-page="1" data-label="Inicio">
               <div id="stage"></div>
+
+              {!isHoloReady && (
+                <button
+                  type="button"
+                  className="holo-floating-alert"
+                  onClick={goToPhotoUploader}
+                  role="alert"
+                  aria-label="Agregar foto"
+                  style={{ pointerEvents: 'auto', zIndex: 40 }}
+                >
+                  <span className="holo-floating-dot" aria-hidden="true"></span>
+                  <span>Agregar foto ({filledCount}/3)</span>
+                  <span className="holo-floating-arrow" aria-hidden="true">→</span>
+                </button>
+              )}
             </section>
 
+            {/* PÁGINA 2: MÚSICA */}
             <section className="page-slide" data-page="2" data-label="Música">
               <div className="page-shell">
                 <header className="page-header">
@@ -402,7 +620,7 @@ export default function InicioView({ onOpenAlbum }) {
                   <span className="dock-title" id="dockTrackTitleDup" aria-hidden="true"></span>
                 </div>
               </div>
-              <div className="dock-sub" id="hudStatus">Inicio · ITI / TNA / CDM</div>
+              <div className="dock-sub" id="hudStatus">Inicio · Holograma</div>
             </div>
           </div>
 
