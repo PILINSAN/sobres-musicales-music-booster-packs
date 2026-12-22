@@ -420,6 +420,8 @@ export function mountHoloCard(container, options = {}) {
   canvas.style.width = '100%';
   canvas.style.height = '100%';
   canvas.style.pointerEvents = 'none';
+  canvas.style.zIndex = '2';
+  canvas.style.mixBlendMode = 'screen';
 
   front.appendChild(img);
   front.appendChild(canvas);
@@ -614,7 +616,7 @@ export function mountHoloCard(container, options = {}) {
       Math.abs(state.tiltY - targetY);
 
     calm = motion > 0.02 ? 0 : calm + dt;
-    if (!settings.idle && !pointer.inside && calm > 0.3) return;
+    if (!pointer.inside && calm > 2.5) { state.clock += dt; }
     raf = requestAnimationFrame(tick);
   };
 

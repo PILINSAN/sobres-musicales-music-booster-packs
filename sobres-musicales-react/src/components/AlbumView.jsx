@@ -602,29 +602,13 @@ export default function AlbumView({ onBackToInicio }) {
       resetDetailPlayLabel()
       activeCardId = card.id
 
-      const applyStartTimeAndPlay = () => {
-        if (activeCardId !== card.id || document.hidden) return
-        try {
-          snippetAudio.currentTime = startSec
-        } catch {
-          // Si el navegador aún no permite seek, se reintenta al cargar metadatos
+      const onAudioError = () => {
+        if (activeCardId !== card.id) return
+        stopAudioImmediate()
+        if (detailSongLabel) {
+          detailSongLabel.textContent = `AUDIO NO DISPONIBLE · ${card.name}`
+          detailSongLabel.style.color = '#f87171'
         }
-        snippetAudio
-          .play()
-          .then(() => {
-            if (document.hidden || activeCardId !== card.id) {
-              stopAudioImmediate()
-              return
-            }
-            if (currentDetail && currentDetail.id === card.id) {
-              if (detailPlayBtn) detailPlayBtn.textContent = '❚❚ Pausar'
-              updateDetailSongStatus(card, true)
-            }
-            fadeVolumeTo(TARGET_VOLUME, Math.min(FADE_IN_SEC, durationSec * 0.35))
-          })
-          .catch(() => {
-            if (currentDetail && currentDetail.id === card.id) updateDetailSongStatus(card, false)
-          })
       }
 
       const onTimeUpdate = () => {
@@ -640,22 +624,37 @@ export default function AlbumView({ onBackToInicio }) {
 
       const onMetaLoaded = () => {
         if (activeCardId !== card.id) return
-        snippetAudio.currentTime = startSec
+        try {
+          snippetAudio.currentTime = startSec
+        } catch {
+          // Ignorar seek inicial si el navegador lo bloquea
+        }
       }
 
       snippetAudio._onSnippetTimeUpdate = onTimeUpdate
       snippetAudio._onSnippetMeta = onMetaLoaded
       snippetAudio.addEventListener('timeupdate', onTimeUpdate)
       snippetAudio.addEventListener('loadedmetadata', onMetaLoaded, { once: true })
+      snippetAudio.addEventListener('error', onAudioError, { once: true })
 
-      snippetAudio.volume = 0.04
+      snippetAudio.preload = 'auto'
+      snippetAudio.volume = 0.08
       snippetAudio.src = encodeURI(card.audioFile)
       snippetAudio.load()
-      applyStartTimeAndPlay()
-
-      snippetTimer = setTimeout(() => {
-        if (activeCardId === card.id) fadeOutAndStopAudio(card)
-      }, Math.max(200, (durationSec - FADE_OUT_SEC) * 1000))
+      snippetAudio
+        .play()
+        .then(() => {
+          if (document.hidden || activeCardId !== card.id) {
+            stopAudioImmediate()
+            return
+          }
+          if (currentDetail && currentDetail.id === card.id) {
+            if (detailPlayBtn) detailPlayBtn.textContent = '❚❚ Pausar'
+            updateDetailSongStatus(card, true)
+          }
+          fadeVolumeTo(TARGET_VOLUME, Math.min(FADE_IN_SEC, durationSec * 0.35))
+        })
+        .catch(onAudioError)
     }
 
     const toggleDetailSnippet = (card) => {
@@ -773,7 +772,7 @@ export default function AlbumView({ onBackToInicio }) {
         radius: 15,
         tiltMax: window.innerWidth <= 768 ? 6 : 12,
         hoverScale: 1.02,
-        idle: false,
+        idle: true,
         shadow: false,
       })
       tuneImagesImmediate(wrap)
@@ -809,7 +808,16 @@ export default function AlbumView({ onBackToInicio }) {
       detailSlots.forEach((entry, id) => {
         entry.wrap.style.display = id === card.id ? 'flex' : 'none'
       })
-      getOrCreateDetailSlot(card).wrap.style.display = 'flex'
+      const activeEntry = getOrCreateDetailSlot(card)
+      activeEntry.wrap.style.display = 'flex'
+      const activeCanvas = activeEntry.wrap.querySelector('canvas')
+      if (activeCanvas) {
+        activeCanvas.style.opacity = '1'
+        activeCanvas.style.visibility = 'visible'
+      }
+      requestAnimationFrame(() => {
+        activeEntry.wrap.dispatchEvent(new Event('pointermove', { bubbles: true }))
+      })
       animateSmoothCardSwap(direction)
     }
 
@@ -969,7 +977,7 @@ export default function AlbumView({ onBackToInicio }) {
           radius: 14,
           tiltMax: 14,
           hoverScale: 1.04,
-          idle: false,
+          idle: true,
           shadow: false,
         })
         tuneImagesImmediate(holoHost)
@@ -1144,49 +1152,54 @@ export default function AlbumView({ onBackToInicio }) {
       const isMobile = window.innerWidth <= 768
 
       pulled.forEach((pulledCard, idx) => {
-        if (!unlockedIds.has(pulledCard.id)) {
+        const wasAlreadyUnlocked = unlockedIds.has(pulledCard.id)
+        if (!wasAlreadyUnlocked) {
           unlockedIds.add(pulledCard.id)
           changed = true
         }
         cardCounts[pulledCard.id] = (Number(cardCounts[pulledCard.id] || 0) || 0) + 1
+        const copies = cardCounts[pulledCard.id]
 
-        const item = document.createElement('div')
-        item.className = 'pack-pull-item'
-        item.style.animationDelay = `${idx * 120}ms`
+        const item = document.createElement('article')
+        item.className = 'pack-pull-card'
+        item.style.animationDelay = `${idx * 110}ms`
         item.style.setProperty('--hc-border', pulledCard.foilColor || '#fde047')
-
-        const cardHost = document.createElement('div')
-        cardHost.className = 'pack-pull-card-host'
-        cardHost.dataset.cardId = pulledCard.id
-        cardHost.style.cursor = 'pointer'
-        cardHost.addEventListener('click', () => {
+        item.addEventListener('click', () => {
           packModal?.classList.remove('is-open')
           clearPackPulls()
           openCardDetailById(pulledCard.id)
         })
 
-        const tag = document.createElement('span')
-        tag.className = 'pack-pull-tag is-new'
-        tag.textContent = `NUEVA · ${pulledCard.name}`
+        const badge = document.createElement('span')
+        badge.className = `pack-pull-badge ${wasAlreadyUnlocked ? 'is-dup' : 'is-new'}`
+        badge.textContent = wasAlreadyUnlocked ? `REPETIDA · ×${copies}` : 'NUEVA'
+
+        const cardHost = document.createElement('div')
+        cardHost.className = 'pack-pull-card-host'
+        cardHost.dataset.cardId = pulledCard.id
+
+        const title = document.createElement('strong')
+        title.className = 'pack-pull-title'
+        title.textContent = pulledCard.name
 
         const sub = document.createElement('span')
         sub.className = 'pack-pull-sub'
-        sub.textContent = `${pulledCard.artist} · ${pulledCard.rarityLabel || 'Básica'}`
+        sub.textContent = `${pulledCard.artist} · HP ${pulledCard.hp} · Toca para abrir`
 
+        item.appendChild(badge)
         item.appendChild(cardHost)
-        item.appendChild(tag)
+        item.appendChild(title)
         item.appendChild(sub)
         packPullsEl.appendChild(item)
 
         if (isMobile) {
-          // En celular mostramos la imagen real directamente para que NUNCA colapse a un punto
           const img = document.createElement('img')
           img.className = 'pack-pull-img'
           img.src = encodeURI(pulledCard.image)
           img.alt = pulledCard.name
           img.loading = 'eager'
           img.decoding = 'async'
-          img.style.borderColor = pulledCard.foilColor || '#fde047'
+          img.style.border = `2px solid ${pulledCard.foilColor || '#fde047'}`
           cardHost.appendChild(img)
         } else {
           const unmount = mountHoloCard(cardHost, {
@@ -1194,11 +1207,11 @@ export default function AlbumView({ onBackToInicio }) {
             alt: pulledCard.name,
             preset: pulledCard.preset,
             foilColor: pulledCard.foilColor,
-            width: 175,
+            width: 185,
             radius: 13,
-            tiltMax: 14,
-            hoverScale: 1.04,
-            idle: false,
+            tiltMax: 12,
+            hoverScale: 1.03,
+            idle: true,
             shadow: false,
           })
           tuneImagesImmediate(cardHost)
