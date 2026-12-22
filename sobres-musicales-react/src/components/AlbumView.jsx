@@ -5,14 +5,41 @@ import { mountHoloCard } from '../legacy/js/holo-webgl.js'
 import { CARD_LINKS } from '../config/cardLinks.js'
 import '../legacy/styles/pack-modal-v2.css'
 
-const STORAGE_KEY = 'strokes_music_album_unlocked_v2'
+const STORAGE_KEY = 'strokes_music_album_unlocked_v4'
 const CUSTOM_CARDS_KEY = 'sobres_musicales_custom_cards_v1'
-const COUNTS_STORAGE_KEY = 'strokes_music_album_counts_v2'
-const PACK_COOLDOWN_KEY = 'strokes_music_pack_next_open_v1'
+const COUNTS_STORAGE_KEY = 'strokes_music_album_counts_v4'
+const PACK_COOLDOWN_KEY = 'strokes_music_pack_next_open_v3'
 const THEME_STORAGE_KEY = 'strokes_music_theme_v1'
-const PACK_COOLDOWN_MS = 24 * 60 * 60 * 1000 // 24 horas en milisegundos
+const PACK_COOLDOWN_MS = 24 * 60 * 60 * 1000
 const COLORFUL_STARS = ['#fde047', '#38bdf8', '#f472b6', '#a78bfa']
 const MAX_VISIBLE_BACK_CARDS = 4
+
+const PACK_TYPES = [
+  {
+    id: 'silver',
+    name: 'Sobre Plateado',
+    tier: 'Básico',
+    desc: 'Cartas básicas de la colección musical',
+    available: true,
+    cardsPerPack: 3,
+  },
+  {
+    id: 'gold',
+    name: 'Sobre Dorado',
+    tier: 'Legendario',
+    desc: 'Cartas legendarias con foil especial',
+    available: false,
+    cardsPerPack: 3,
+  },
+  {
+    id: 'diamond',
+    name: 'Sobre Diamante',
+    tier: 'Premium',
+    desc: 'Las mejores cartas de toda la colección',
+    available: false,
+    cardsPerPack: 3,
+  },
+]
 
 const BASE_MUSIC_CARDS = [
   {
@@ -28,6 +55,7 @@ const BASE_MUSIC_CARDS = [
       'Una canción enérgica y melancólica con guitarras entrelazadas que narra la intensidad, excesos y confidencias de la juventud neoyorquina.',
     hp: 160,
     preset: 'bursts',
+    rarityLabel: 'Básica',
     foilColor: '#fb923c',
     image: CARD_LINKS.meetMeInTheBathroom,
     audioFile: '/assets/music/Meet Me in the Bathroom.mp3',
@@ -48,6 +76,7 @@ const BASE_MUSIC_CARDS = [
       'Un tema de atmósfera abierta y pulso constante con matices de rock alternativo y horizonte cinematográfico.',
     hp: 140,
     preset: 'stars',
+    rarityLabel: 'Básica',
     foilColor: '#60a5fa',
     image: CARD_LINKS.goingToBabbleOn,
     audioFile: '/assets/music/The Strokes - Going to Babble On (Audio).mp3',
@@ -68,6 +97,7 @@ const BASE_MUSIC_CARDS = [
       'Balada synth-rock cargada de emoción, falsetes y contrastes dinámicos que se ha vuelto una favorita del álbum.',
     hp: 280,
     preset: 'cosmos',
+    rarityLabel: 'Básica',
     foilColor: '#facc15',
     image: CARD_LINKS.theNewAbnormal,
     audioFile: '/assets/music/The Strokes - Selfless (Official Audio).mp3',
@@ -88,6 +118,7 @@ const BASE_MUSIC_CARDS = [
       'Himno de fiesta y actitud relajada que combina el ritmo de la calle con bases contagiosas para el día a día.',
     hp: 150,
     preset: 'bursts',
+    rarityLabel: 'Básica',
     foilColor: '#f59e0b',
     image:
       CARD_LINKS.ayerCulie ||
@@ -110,6 +141,7 @@ const BASE_MUSIC_CARDS = [
       'Vibras de verano, playa y buena energía en Puerto Rico. Un recordatorio para desconectarse y disfrutar el momento.',
     hp: 210,
     preset: 'cosmos',
+    rarityLabel: 'Básica',
     foilColor: '#38bdf8',
     image:
       'https://res.cloudinary.com/ghoav03o/image/upload/v1797889146/Gemini_Generated_Image_7c995a24a80cff93.jpg',
@@ -163,6 +195,7 @@ const preloadAlbumImages = () => {
 
 export default function AlbumView({ onBackToInicio }) {
   const rootRef = useRef(null)
+  const [selectedPackType, setSelectedPackType] = useState('silver')
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
@@ -241,7 +274,6 @@ export default function AlbumView({ onBackToInicio }) {
     const packTabLockedCount = root.querySelector('#packTabLockedCount')
     const packTabOwnedCount = root.querySelector('#packTabOwnedCount')
     const snippetAudio = root.querySelector('#snippetAudio')
-    const galaxyHost = root.querySelector('#galaxyBg')
 
     if (gridEl) gridEl.innerHTML = ''
     if (pocketDotsEl) pocketDotsEl.innerHTML = ''
@@ -346,7 +378,7 @@ export default function AlbumView({ onBackToInicio }) {
       const tick = () => {
         const lockedCount = MUSIC_CARDS.filter((c) => !unlockedIds.has(c.id)).length
         updateEnvelopeState(lockedCount)
-        if (lockedCount === 0 || getPackCooldownRemainingMs() <= 0) {
+        if (getPackCooldownRemainingMs() <= 0) {
           stopCooldownTicker()
         }
       }
@@ -355,6 +387,7 @@ export default function AlbumView({ onBackToInicio }) {
         cooldownInterval = setInterval(tick, 1000)
       }
     }
+
     let activeCardId = null
     let carouselIndex = 0
     let activePane = 'cards'
@@ -375,6 +408,27 @@ export default function AlbumView({ onBackToInicio }) {
         // Ignorar
       }
     }
+    const relockCardsForPack = (countToHide = 3) => {
+      const ownedCards = MUSIC_CARDS.filter((c) => unlockedIds.has(c.id))
+      if (ownedCards.length === 0) return
+      const nonDefault = ownedCards.filter((c) => !c.unlockedByDefault).map((c) => c.id)
+      const defaults = ownedCards.filter((c) => c.unlockedByDefault).map((c) => c.id)
+      const shuffle = (arr) => {
+        const copy = [...arr]
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1))
+          ;[copy[i], copy[j]] = [copy[j], copy[i]]
+        }
+        return copy
+      }
+      const ordered = [...shuffle(nonDefault), ...shuffle(defaults)]
+      const toHide = ordered.slice(0, Math.min(countToHide, ordered.length))
+      toHide.forEach((id) => {
+        unlockedIds.delete(id)
+      })
+      saveUnlocked()
+    }
+
 
     const setSection = (section) => {
       currentSection = section === 'memes' ? 'memes' : 'music'
@@ -428,9 +482,10 @@ export default function AlbumView({ onBackToInicio }) {
         img.style.opacity = '1'
         img.style.visibility = 'visible'
         img.style.width = '100%'
-        img.style.height = 'auto'
+        img.style.height = '100%'
+        img.style.aspectRatio = '5 / 7'
         img.style.display = 'block'
-        img.style.objectFit = 'contain'
+        img.style.objectFit = 'cover'
       })
     }
 
@@ -439,11 +494,9 @@ export default function AlbumView({ onBackToInicio }) {
     const setActivePane = (pane) => {
       activePane = pane === 'info' ? 'info' : 'cards'
       const isInfo = activePane === 'info'
-
       detailWorkspaceEl?.classList.toggle('is-info-open', isInfo)
       cardsDrawerEl?.classList.toggle('is-hidden-left', isInfo)
       infoDrawerEl?.classList.toggle('is-open-right', isInfo)
-
       tabCardsBtn?.classList.toggle('is-visible', isInfo)
       tabInfoBtn?.classList.toggle('is-hidden', isInfo)
     }
@@ -464,8 +517,20 @@ export default function AlbumView({ onBackToInicio }) {
       }
     }
 
+    const stopSnippetTimeWatch = () => {
+      if (snippetAudio && snippetAudio._onSnippetTimeUpdate) {
+        snippetAudio.removeEventListener('timeupdate', snippetAudio._onSnippetTimeUpdate)
+        snippetAudio._onSnippetTimeUpdate = null
+      }
+      if (snippetAudio && snippetAudio._onSnippetMeta) {
+        snippetAudio.removeEventListener('loadedmetadata', snippetAudio._onSnippetMeta)
+        snippetAudio._onSnippetMeta = null
+      }
+    }
+
     const stopAudioImmediate = () => {
       stopSnippetTimer()
+      stopSnippetTimeWatch()
       stopVolumeAnimation()
       isStoppingWithFade = false
       if (snippetAudio) {
@@ -482,27 +547,21 @@ export default function AlbumView({ onBackToInicio }) {
         onComplete?.()
         return
       }
-
       const startVol = Math.max(0, Math.min(1, snippetAudio.volume ?? TARGET_VOLUME))
       const clampedTarget = Math.max(0, Math.min(1, targetVol))
       const ms = Math.max(50, durationSec * 1000)
       const startTime = performance.now()
-
       const step = (now) => {
         if (!snippetAudio) return
         const t = Math.min(1, (now - startTime) / ms)
         const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
-        const nextVol = startVol + (clampedTarget - startVol) * eased
-        snippetAudio.volume = Math.max(0, Math.min(1, nextVol))
-
-        if (t < 1) {
-          volumeRaf = requestAnimationFrame(step)
-        } else {
+        snippetAudio.volume = Math.max(0, Math.min(1, startVol + (clampedTarget - startVol) * eased))
+        if (t < 1) volumeRaf = requestAnimationFrame(step)
+        else {
           volumeRaf = 0
           onComplete?.()
         }
       }
-
       volumeRaf = requestAnimationFrame(step)
     }
 
@@ -514,7 +573,6 @@ export default function AlbumView({ onBackToInicio }) {
       }
       if (isStoppingWithFade) return
       isStoppingWithFade = true
-
       fadeVolumeTo(0.01, FADE_OUT_SEC, () => {
         if (!isStoppingWithFade) return
         isStoppingWithFade = false
@@ -532,52 +590,80 @@ export default function AlbumView({ onBackToInicio }) {
     const startSnippetForCard = (card) => {
       if (!card || !snippetAudio || !card.audioFile || document.hidden) return
       const currentDetail = getCurrentDetailCard()
-      const durationSec = card.snippetDuration || 18
+      const startSec = Number(card.snippetStart) || 0
+      const durationSec = Number(card.snippetDuration) || 18
+      const endSec = startSec + durationSec
+      const fadeOutStartSec = Math.max(startSec + 0.5, endSec - FADE_OUT_SEC)
 
       stopSnippetTimer()
+      stopSnippetTimeWatch()
       stopVolumeAnimation()
       isStoppingWithFade = false
-
       resetDetailPlayLabel()
       activeCardId = card.id
+
+      const applyStartTimeAndPlay = () => {
+        if (activeCardId !== card.id || document.hidden) return
+        try {
+          snippetAudio.currentTime = startSec
+        } catch {
+          // Si el navegador aún no permite seek, se reintenta al cargar metadatos
+        }
+        snippetAudio
+          .play()
+          .then(() => {
+            if (document.hidden || activeCardId !== card.id) {
+              stopAudioImmediate()
+              return
+            }
+            if (currentDetail && currentDetail.id === card.id) {
+              if (detailPlayBtn) detailPlayBtn.textContent = '❚❚ Pausar'
+              updateDetailSongStatus(card, true)
+            }
+            fadeVolumeTo(TARGET_VOLUME, Math.min(FADE_IN_SEC, durationSec * 0.35))
+          })
+          .catch(() => {
+            if (currentDetail && currentDetail.id === card.id) updateDetailSongStatus(card, false)
+          })
+      }
+
+      const onTimeUpdate = () => {
+        if (activeCardId !== card.id || snippetAudio.paused) return
+        if (snippetAudio.currentTime >= endSec) {
+          stopAudioImmediate()
+          return
+        }
+        if (snippetAudio.currentTime >= fadeOutStartSec && !isStoppingWithFade) {
+          fadeOutAndStopAudio(card)
+        }
+      }
+
+      const onMetaLoaded = () => {
+        if (activeCardId !== card.id) return
+        snippetAudio.currentTime = startSec
+      }
+
+      snippetAudio._onSnippetTimeUpdate = onTimeUpdate
+      snippetAudio._onSnippetMeta = onMetaLoaded
+      snippetAudio.addEventListener('timeupdate', onTimeUpdate)
+      snippetAudio.addEventListener('loadedmetadata', onMetaLoaded, { once: true })
+
       snippetAudio.volume = 0.04
       snippetAudio.src = encodeURI(card.audioFile)
-      snippetAudio.currentTime = card.snippetStart || 0
+      snippetAudio.load()
+      applyStartTimeAndPlay()
 
-      snippetAudio
-        .play()
-        .then(() => {
-          if (document.hidden) {
-            stopAudioImmediate()
-            return
-          }
-          if (currentDetail && currentDetail.id === card.id) {
-            if (detailPlayBtn) detailPlayBtn.textContent = '❚❚ Pausar'
-            updateDetailSongStatus(card, true)
-          }
-
-          fadeVolumeTo(TARGET_VOLUME, Math.min(FADE_IN_SEC, durationSec * 0.35))
-
-          const fadeOutDelayMs = Math.max(200, (durationSec - FADE_OUT_SEC) * 1000)
-          snippetTimer = setTimeout(() => {
-            fadeOutAndStopAudio(card)
-          }, fadeOutDelayMs)
-        })
-        .catch(() => {
-          if (currentDetail && currentDetail.id === card.id) {
-            updateDetailSongStatus(card, false)
-          }
-        })
+      snippetTimer = setTimeout(() => {
+        if (activeCardId === card.id) fadeOutAndStopAudio(card)
+      }, Math.max(200, (durationSec - FADE_OUT_SEC) * 1000))
     }
 
     const toggleDetailSnippet = (card) => {
       if (!card || !snippetAudio) return
-
       if (activeCardId === card.id && !snippetAudio.paused && !isStoppingWithFade) {
         fadeOutAndStopAudio(card)
         return
       }
-
       startSnippetForCard(card)
     }
 
@@ -607,11 +693,7 @@ export default function AlbumView({ onBackToInicio }) {
 
     const animateSmoothCardSwap = (direction = 0) => {
       if (!pocketPopBoxEl) return
-      if (slideRaf) {
-        cancelAnimationFrame(slideRaf)
-        slideRaf = 0
-      }
-
+      if (slideRaf) cancelAnimationFrame(slideRaf)
       const isMobileView = window.innerWidth <= 768
       const shift = isMobileView ? 22 : 38
       const startX = direction ? direction * shift : 0
@@ -620,7 +702,6 @@ export default function AlbumView({ onBackToInicio }) {
       pocketPopBoxEl.style.transition = 'none'
       pocketPopBoxEl.style.opacity = '0.35'
       pocketPopBoxEl.style.transform = `translate3d(${startX}px, 0, 0) rotate(${startRot}deg) scale(0.98)`
-
       slideRaf = requestAnimationFrame(() => {
         slideRaf = 0
         if (!pocketPopBoxEl) return
@@ -637,18 +718,15 @@ export default function AlbumView({ onBackToInicio }) {
         btn.type = 'button'
         btn.className = 'pc-stack-card-back'
         btn.style.setProperty('--stack-step', String(step))
-
         const img = document.createElement('img')
         img.loading = 'eager'
         img.decoding = 'sync'
         btn.appendChild(img)
-
         const slotObj = { btn, img, targetIdx: 0 }
         btn.addEventListener('click', (e) => {
           e.stopPropagation()
           goToCarouselIndex(slotObj.targetIdx, 1, true)
         })
-
         backStackContainerEl.appendChild(btn)
         backCardPool.push(slotObj)
       }
@@ -658,24 +736,16 @@ export default function AlbumView({ onBackToInicio }) {
       ensureBackCardPool()
       const total = MUSIC_CARDS.length
       if (!total) return
-
       for (let i = 0; i < backCardPool.length; i++) {
         const slotObj = backCardPool[i]
-        const step = i + 1
-        const targetIdx = (startIndex + step) % total
+        const targetIdx = (startIndex + i + 1) % total
         const backCard = MUSIC_CARDS[targetIdx]
-
         const backUnlocked = unlockedIds.has(backCard.id)
         slotObj.targetIdx = targetIdx
         slotObj.btn.style.display = backUnlocked ? 'block' : 'none'
         slotObj.btn.style.borderColor = backCard.foilColor || 'rgba(255,255,255,0.28)'
-        slotObj.btn.setAttribute('aria-label', backUnlocked ? `Ir a ${backCard.name}` : 'Carta sorpresa')
-        slotObj.btn.title = backUnlocked ? `Ver ${backCard.name}` : 'Carta sorpresa'
-
         const encodedSrc = encodeURI(backCard.image)
-        if (slotObj.img.src !== window.location.origin + encodedSrc && !slotObj.img.src.endsWith(encodedSrc)) {
-          slotObj.img.src = encodedSrc
-        }
+        if (!slotObj.img.src.endsWith(encodedSrc)) slotObj.img.src = encodedSrc
         slotObj.img.alt = backCard.name
       }
     }
@@ -688,30 +758,46 @@ export default function AlbumView({ onBackToInicio }) {
     const getOrCreateDetailSlot = (card) => {
       let entry = detailSlots.get(card.id)
       if (entry) return entry
-
       const wrap = document.createElement('div')
       wrap.className = 'detail-card-slot-wrap'
+      wrap.dataset.cardId = card.id
       wrap.style.display = 'none'
       wrap.style.justifyContent = 'center'
       wrap.style.alignItems = 'center'
-
-      const cardSize = getDetailCardWidth()
-
       const unmount = mountHoloCard(wrap, {
         image: card.image,
         alt: card.name,
         preset: card.preset,
         foilColor: card.foilColor,
-        width: cardSize,
+        width: getDetailCardWidth(),
         radius: 15,
         tiltMax: window.innerWidth <= 768 ? 6 : 12,
         hoverScale: 1.02,
         idle: false,
         shadow: false,
       })
-
       tuneImagesImmediate(wrap)
       detailCardHost?.appendChild(wrap)
+      wrap.addEventListener('pointermove', (e) => {
+        const rect = wrap.getBoundingClientRect()
+        if (!rect.width || !rect.height) return
+        const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
+        const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+        const rx = ((0.5 - py) * 16).toFixed(2)
+        const ry = ((px - 0.5) * 16).toFixed(2)
+        wrap.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`)
+        wrap.style.setProperty('--my', `${(py * 100).toFixed(1)}%`)
+        wrap.style.setProperty('--rx', `${rx}deg`)
+        wrap.style.setProperty('--ry', `${ry}deg`)
+        wrap.classList.add('is-hovered')
+      })
+      wrap.addEventListener('pointerleave', () => {
+        wrap.classList.remove('is-hovered')
+        wrap.style.setProperty('--mx', '50%')
+        wrap.style.setProperty('--my', '50%')
+        wrap.style.setProperty('--rx', '0deg')
+        wrap.style.setProperty('--ry', '0deg')
+      })
       entry = { wrap, unmount }
       detailSlots.set(card.id, entry)
       return entry
@@ -719,15 +805,11 @@ export default function AlbumView({ onBackToInicio }) {
 
     const mountCenterDetailCard = (card, direction = 0) => {
       if (!detailCardHost || !card) return
-      const foil = card.foilColor || '#fde047'
-      detailCardHost.style.setProperty('--hc-border', foil)
-
+      detailCardHost.style.setProperty('--hc-border', card.foilColor || '#fde047')
       detailSlots.forEach((entry, id) => {
         entry.wrap.style.display = id === card.id ? 'flex' : 'none'
       })
-      const activeEntry = getOrCreateDetailSlot(card)
-      activeEntry.wrap.style.display = 'flex'
-
+      getOrCreateDetailSlot(card).wrap.style.display = 'flex'
       animateSmoothCardSwap(direction)
     }
 
@@ -743,18 +825,18 @@ export default function AlbumView({ onBackToInicio }) {
           ? `${card.artist} · ${card.album} (${card.year}) · ${carouselIndex + 1}/${total}`
           : `Por descubrir en un sobre · ${carouselIndex + 1}/${total}`
       }
-      if (detailCardQuote) {
-        detailCardQuote.textContent = isUnlocked ? (card.quote || '') : ''
-      }
+      if (detailCardQuote) detailCardQuote.textContent = isUnlocked ? (card.quote || '') : ''
       if (detailCardSummary) {
-        detailCardSummary.textContent = isUnlocked ? (card.summary || '') : 'Abre sobres para descubrir qué canción se esconde aquí.'
+        detailCardSummary.textContent = isUnlocked
+          ? (card.summary || '')
+          : 'Abre sobres para descubrir qué canción se esconde aquí.'
       }
       if (detailCardSpecs) {
         detailCardSpecs.innerHTML = `
           <div class="pc-detail-spec"><span>Pista</span><strong>${card.track || '-'}</strong></div>
           <div class="pc-detail-spec"><span>Duración</span><strong>${card.duration || '-'}</strong></div>
           <div class="pc-detail-spec"><span>HP</span><strong>${card.hp}</strong></div>
-          <div class="pc-detail-spec"><span>Foil</span><strong>${card.preset}</strong></div>
+          <div class="pc-detail-spec"><span>Rareza</span><strong>${card.rarityLabel || 'Básica'}</strong></div>
         `
       }
     }
@@ -763,12 +845,9 @@ export default function AlbumView({ onBackToInicio }) {
       const total = MUSIC_CARDS.length
       if (!total) return
       carouselIndex = ((nextIndex % total) + total) % total
-
       const card = MUSIC_CARDS[carouselIndex]
-
       mountCenterDetailCard(card, direction)
       renderBackStackedCards(carouselIndex)
-
       if (pocketDotsEl) {
         const unlockedList = MUSIC_CARDS.map((c, idx) => ({ c, idx })).filter(({ c }) => unlockedIds.has(c.id))
         pocketDotsEl.innerHTML = ''
@@ -777,23 +856,18 @@ export default function AlbumView({ onBackToInicio }) {
           dot.type = 'button'
           dot.className = 'pocket-dot'
           dot.classList.toggle('is-active', idx === carouselIndex)
-          dot.setAttribute('aria-label', `Ver ${c.name}`)
           dot.addEventListener('click', () => goToCarouselIndex(idx, idx > carouselIndex ? 1 : -1, true))
           pocketDotsEl.appendChild(dot)
         })
       }
-
       buildPocketStars(card.foilColor || '#fde047')
-
       const isUnlocked = unlockedIds.has(card.id)
       renderCardInfoPanel(card, isUnlocked, total)
-
       if (detailPlayBtn) {
         if (isUnlocked) {
           detailPlayBtn.style.display = ''
-          if (shouldAutoPlay) {
-            startSnippetForCard(card)
-          } else {
+          if (shouldAutoPlay) startSnippetForCard(card)
+          else {
             const isPlaying = activeCardId === card.id && snippetAudio && !snippetAudio.paused
             detailPlayBtn.textContent = isPlaying ? '❚❚ Pausar' : '▶ Fragmento'
             updateDetailSongStatus(card, isPlaying)
@@ -802,7 +876,7 @@ export default function AlbumView({ onBackToInicio }) {
           stopAudioImmediate()
           detailPlayBtn.style.display = 'none'
           if (detailSongLabel) {
-            detailSongLabel.textContent = `MÚSICA · BLOQUEADA`
+            detailSongLabel.textContent = 'MÚSICA · BLOQUEADA'
             detailSongLabel.style.color = '#94a3b8'
           }
         }
@@ -810,8 +884,7 @@ export default function AlbumView({ onBackToInicio }) {
     }
 
     const openCardDetailById = (cardId) => {
-      if (!detailModal) return
-      if (!unlockedIds.has(cardId)) return
+      if (!detailModal || !unlockedIds.has(cardId)) return
       const idx = MUSIC_CARDS.findIndex((c) => c.id === cardId)
       carouselIndex = idx >= 0 ? idx : 0
       setActivePane('cards')
@@ -830,33 +903,46 @@ export default function AlbumView({ onBackToInicio }) {
     const getOrCreateCardSlot = (card) => {
       let entry = mountedCards.get(card.id)
       if (entry) return entry
-
       const slot = document.createElement('article')
       slot.className = 'card-slot'
       slot.dataset.cardId = card.id
       slot.style.setProperty('--hc-border', card.foilColor || '#fde047')
-
       const holoHost = document.createElement('div')
+      holoHost.className = 'card-tilt-3d'
+      holoHost.dataset.cardId = card.id
       holoHost.style.display = 'flex'
       holoHost.style.justifyContent = 'center'
       holoHost.style.width = '100%'
       holoHost.addEventListener('click', () => openCardDetailById(card.id))
-
+      slot.addEventListener('pointermove', (e) => {
+        const rect = slot.getBoundingClientRect()
+        if (!rect.width || !rect.height) return
+        const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
+        const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+        const rx = ((0.5 - py) * 16).toFixed(2)
+        const ry = ((px - 0.5) * 16).toFixed(2)
+        slot.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`)
+        slot.style.setProperty('--my', `${(py * 100).toFixed(1)}%`)
+        slot.style.setProperty('--rx', `${rx}deg`)
+        slot.style.setProperty('--ry', `${ry}deg`)
+        slot.classList.add('is-hovered')
+      })
+      slot.addEventListener('pointerleave', () => {
+        slot.classList.remove('is-hovered')
+        slot.style.setProperty('--mx', '50%')
+        slot.style.setProperty('--my', '50%')
+        slot.style.setProperty('--rx', '0deg')
+        slot.style.setProperty('--ry', '0deg')
+      })
       const meta = document.createElement('div')
       meta.className = 'card-meta-footer'
-
       const label = document.createElement('span')
       label.className = 'card-meta-label'
-
       meta.appendChild(label)
       slot.appendChild(holoHost)
       slot.appendChild(meta)
-
       const isMobileGrid = window.innerWidth <= 768
-      const gridCardWidth = isMobileGrid
-        ? Math.max(135, Math.floor((window.innerWidth - 48) / 2))
-        : 255
-
+      const gridCardWidth = isMobileGrid ? Math.max(135, Math.floor((window.innerWidth - 48) / 2)) : 255
       let unmount = () => {}
       if (isMobileGrid) {
         const img = document.createElement('img')
@@ -866,9 +952,10 @@ export default function AlbumView({ onBackToInicio }) {
         img.decoding = 'async'
         img.style.width = '100%'
         img.style.height = 'auto'
+        img.style.aspectRatio = '5 / 7'
         img.style.display = 'block'
         img.style.borderRadius = '14px'
-        img.style.objectFit = 'contain'
+        img.style.objectFit = 'cover'
         img.style.border = `1px solid ${card.foilColor || 'rgba(255,255,255,0.22)'}`
         img.style.boxShadow = '0 10px 24px rgba(0,0,0,0.35)'
         holoHost.appendChild(img)
@@ -887,7 +974,6 @@ export default function AlbumView({ onBackToInicio }) {
         })
         tuneImagesImmediate(holoHost)
       }
-
       entry = { slot, holoHost, label, unmount }
       mountedCards.set(card.id, entry)
       return entry
@@ -911,7 +997,6 @@ export default function AlbumView({ onBackToInicio }) {
         const unlockedCount = MUSIC_CARDS.filter((c) => unlockedIds.has(c.id)).length
         statsEl.textContent = `Cartas: ${unlockedCount} / ${MUSIC_CARDS.length}`
       }
-
       const fragment = document.createDocumentFragment()
       MUSIC_CARDS.forEach((card) => {
         const isUnlocked = unlockedIds.has(card.id)
@@ -919,21 +1004,16 @@ export default function AlbumView({ onBackToInicio }) {
           currentFilter === 'all' ||
           (currentFilter === 'unlocked' && isUnlocked) ||
           (currentFilter === 'locked' && !isUnlocked)
-
         const entry = getOrCreateCardSlot(card)
         entry.slot.classList.toggle('is-locked', !isUnlocked)
         entry.slot.style.display = matchesFilter ? '' : 'none'
         const qty = Math.max(1, Number(cardCounts[card.id] || 1))
         entry.label.textContent = isUnlocked
           ? `${card.name} · HP ${card.hp}${qty > 1 ? ` · ×${qty}` : ''}`
-          : `Carta sorpresa · ?`
+          : 'Carta sorpresa · ?'
         entry.label.title = entry.label.textContent
-
-        if (!gridEl.querySelector(`[data-card-id="${card.id}"]`)) {
-          fragment.appendChild(entry.slot)
-        }
+        if (!gridEl.querySelector(`[data-card-id="${card.id}"]`)) fragment.appendChild(entry.slot)
       })
-
       if (fragment.childNodes.length > 0) gridEl.appendChild(fragment)
     }
 
@@ -948,55 +1028,45 @@ export default function AlbumView({ onBackToInicio }) {
     }
 
     const updateEnvelopeState = (lockedCount) => {
+      const isAvailablePack = packEnvelopeBtn && !packEnvelopeBtn.classList.contains('is-coming-soon')
       const isComplete = lockedCount === 0
       const remainingMs = getPackCooldownRemainingMs()
-      const isCoolingDown = !isComplete && remainingMs > 0
-      const isDisabled = isComplete || isCoolingDown
-      const displayMs = isComplete ? 0 : remainingMs
+      const isCoolingDown = remainingMs > 0
+      const isDisabled = !isAvailablePack || isCoolingDown
+      const displayMs = remainingMs
 
       if (packEnvelopeBtn) {
         packEnvelopeBtn.disabled = isDisabled
-        packEnvelopeBtn.style.opacity = isDisabled ? '0.7' : '1'
-        packEnvelopeBtn.style.cursor = isDisabled ? 'not-allowed' : 'pointer'
+        packEnvelopeBtn.style.opacity = !isAvailablePack ? '0.96' : (isDisabled ? '0.78' : '1')
+        packEnvelopeBtn.style.cursor = !isAvailablePack ? 'default' : (isDisabled ? 'not-allowed' : 'pointer')
       }
-      if (packEnvelopeSubEl) {
-        if (isComplete) {
-          packEnvelopeSubEl.innerHTML = `<span style="display:block;margin-bottom:0.25rem;">¡Colección completa!</span>${renderTimerBoxes(0)}`
-        } else if (isCoolingDown) {
+      if (packEnvelopeSubEl && isAvailablePack) {
+        if (isCoolingDown) {
           packEnvelopeSubEl.innerHTML = `<span style="display:block;margin-bottom:0.25rem;">Próximo sobre en</span>${renderTimerBoxes(displayMs)}`
+        } else if (isComplete) {
+          packEnvelopeSubEl.innerHTML = `<span style="display:block;margin-bottom:0.25rem;">Álbum completo · Se ocultarán 3 cartas al abrir</span>${renderTimerBoxes(0)}`
         } else {
-          packEnvelopeSubEl.innerHTML = `<span style="display:block;margin-bottom:0.25rem;">${lockedCount} ${lockedCount === 1 ? 'carta' : 'cartas'} por descubrir</span>${renderTimerBoxes(0)}`
+          packEnvelopeSubEl.innerHTML = `<span style="display:block;margin-bottom:0.25rem;">Salen ${Math.min(3, lockedCount)} cartas básicas</span>${renderTimerBoxes(0)}`
         }
       }
-      if (packEnvelopeCtaEl) {
-        if (isComplete) {
-          packEnvelopeCtaEl.textContent = 'Álbum completo'
-        } else if (isCoolingDown) {
-          packEnvelopeCtaEl.textContent = `Espera ${formatCooldown(remainingMs)}`
-        } else {
-          packEnvelopeCtaEl.textContent = 'Clic para rasgar'
-        }
+      if (packEnvelopeCtaEl && packEnvelopeBtn && !packEnvelopeBtn.classList.contains('is-coming-soon')) {
+        packEnvelopeCtaEl.textContent = isCoolingDown
+          ? `Espera ${formatCooldown(remainingMs)}`
+          : 'Desliza de un costado para rasgar →'
       }
       if (openAnotherPackBtn) {
-        openAnotherPackBtn.disabled = isDisabled
-        openAnotherPackBtn.style.display = isComplete ? 'none' : ''
-        openAnotherPackBtn.textContent = isCoolingDown
-          ? `${formatCooldown(remainingMs)}`
-          : 'Abrir otro sobre'
+        openAnotherPackBtn.disabled = isCoolingDown
+        openAnotherPackBtn.style.display = ''
+        openAnotherPackBtn.textContent = isCoolingDown ? formatCooldown(remainingMs) : 'Abrir otro sobre'
       }
       if (openPackBtn) {
-        if (isCoolingDown) {
-          openPackBtn.textContent = `${formatCooldown(remainingMs)}`
-        } else {
-          openPackBtn.textContent = 'Abrir sobre'
-        }
+        openPackBtn.textContent = isCoolingDown ? formatCooldown(remainingMs) : 'Abrir sobre'
       }
     }
 
     const renderPackTabsData = () => {
       const lockedCards = MUSIC_CARDS.filter((c) => !unlockedIds.has(c.id))
       const ownedCards = MUSIC_CARDS.filter((c) => unlockedIds.has(c.id))
-
       if (packTabLockedCount) packTabLockedCount.textContent = String(lockedCards.length)
       if (packTabOwnedCount) packTabOwnedCount.textContent = String(ownedCards.length)
       updateEnvelopeState(lockedCards.length)
@@ -1006,7 +1076,7 @@ export default function AlbumView({ onBackToInicio }) {
         if (lockedCards.length === 0) {
           const done = document.createElement('div')
           done.className = 'pack-empty-state'
-          done.innerHTML = '<strong class="pack-complete-title">¡Colección completa!</strong><span class="pack-complete-sub">Ya tienes todas las cartas (' + MUSIC_CARDS.length + '/' + MUSIC_CARDS.length + '). ¡Pronto llegarán nuevos sobres!</span>'
+          done.innerHTML = `<strong class="pack-complete-title">¡Colección básica completa!</strong><span class="pack-complete-sub">Ya tienes las ${MUSIC_CARDS.length}/${MUSIC_CARDS.length} cartas. Pronto llegarán el Sobre Dorado y el Sobre Diamante.</span>`
           packLockedList.appendChild(done)
         } else {
           lockedCards.forEach(() => {
@@ -1016,7 +1086,7 @@ export default function AlbumView({ onBackToInicio }) {
               <div class="pack-locked-silhouette" aria-hidden="true">?</div>
               <div class="pack-locked-info">
                 <strong>Carta sorpresa</strong>
-                <span>Descúbrela abriendo un sobre</span>
+                <span>Disponible en el Sobre Plateado</span>
               </div>
               <span class="pack-locked-badge">POR OBTENER</span>
             `
@@ -1030,7 +1100,7 @@ export default function AlbumView({ onBackToInicio }) {
         if (ownedCards.length === 0) {
           const empty = document.createElement('div')
           empty.className = 'pack-empty-state'
-          empty.innerHTML = '<strong>Aún no tienes cartas</strong><span>Abre un sobre para descubrir tu primera carta.</span>'
+          empty.innerHTML = '<strong>Aún no tienes cartas</strong><span>Abre un sobre para descubrir tus cartas.</span>'
           packOwnedList.appendChild(empty)
         } else {
           ownedCards.forEach((card) => {
@@ -1058,20 +1128,23 @@ export default function AlbumView({ onBackToInicio }) {
     const revealPackCards = () => {
       if (!packPullsEl) return
       clearPackPulls()
-
-      const lockedCards = MUSIC_CARDS.filter((c) => !unlockedIds.has(c.id))
+      let lockedCards = MUSIC_CARDS.filter((c) => !unlockedIds.has(c.id))
       if (lockedCards.length === 0) {
-        updateEnvelopeState(0)
-        return
+        relockCardsForPack(3)
+        lockedCards = MUSIC_CARDS.filter((c) => !unlockedIds.has(c.id))
       }
-
-      const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5)
-      const pulled = shuffle(lockedCards).slice(0, Math.min(2, lockedCards.length))
+      const pool = lockedCards.length > 0 ? [...lockedCards] : [...MUSIC_CARDS]
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        ;[pool[i], pool[j]] = [pool[j], pool[i]]
+      }
+      // Siempre salen hasta 3 cartas al abrir el sobre
+      const pulled = pool.slice(0, Math.min(3, pool.length))
       let changed = false
+      const isMobile = window.innerWidth <= 768
 
       pulled.forEach((pulledCard, idx) => {
-        const wasNew = !unlockedIds.has(pulledCard.id)
-        if (wasNew) {
+        if (!unlockedIds.has(pulledCard.id)) {
           unlockedIds.add(pulledCard.id)
           changed = true
         }
@@ -1079,10 +1152,12 @@ export default function AlbumView({ onBackToInicio }) {
 
         const item = document.createElement('div')
         item.className = 'pack-pull-item'
-        item.style.animationDelay = `${idx * 140}ms`
+        item.style.animationDelay = `${idx * 120}ms`
         item.style.setProperty('--hc-border', pulledCard.foilColor || '#fde047')
 
         const cardHost = document.createElement('div')
+        cardHost.className = 'pack-pull-card-host'
+        cardHost.dataset.cardId = pulledCard.id
         cardHost.style.cursor = 'pointer'
         cardHost.addEventListener('click', () => {
           packModal?.classList.remove('is-open')
@@ -1094,27 +1169,41 @@ export default function AlbumView({ onBackToInicio }) {
         tag.className = 'pack-pull-tag is-new'
         tag.textContent = `NUEVA · ${pulledCard.name}`
 
+        const sub = document.createElement('span')
+        sub.className = 'pack-pull-sub'
+        sub.textContent = `${pulledCard.artist} · ${pulledCard.rarityLabel || 'Básica'}`
+
         item.appendChild(cardHost)
         item.appendChild(tag)
+        item.appendChild(sub)
         packPullsEl.appendChild(item)
 
-        const pullWidth = window.innerWidth <= 768
-          ? Math.max(125, Math.floor((window.innerWidth - 96) / 2))
-          : 185
-        const unmount = mountHoloCard(cardHost, {
-          image: pulledCard.image,
-          alt: pulledCard.name,
-          preset: pulledCard.preset,
-          foilColor: pulledCard.foilColor,
-          width: pullWidth,
-          radius: 13,
-          tiltMax: window.innerWidth <= 768 ? 8 : 14,
-          hoverScale: 1.04,
-          idle: false,
-          shadow: false,
-        })
-        tuneImagesImmediate(cardHost)
-        packCleanups.push(unmount)
+        if (isMobile) {
+          // En celular mostramos la imagen real directamente para que NUNCA colapse a un punto
+          const img = document.createElement('img')
+          img.className = 'pack-pull-img'
+          img.src = encodeURI(pulledCard.image)
+          img.alt = pulledCard.name
+          img.loading = 'eager'
+          img.decoding = 'async'
+          img.style.borderColor = pulledCard.foilColor || '#fde047'
+          cardHost.appendChild(img)
+        } else {
+          const unmount = mountHoloCard(cardHost, {
+            image: pulledCard.image,
+            alt: pulledCard.name,
+            preset: pulledCard.preset,
+            foilColor: pulledCard.foilColor,
+            width: 175,
+            radius: 13,
+            tiltMax: 14,
+            hoverScale: 1.04,
+            idle: false,
+            shadow: false,
+          })
+          tuneImagesImmediate(cardHost)
+          packCleanups.push(unmount)
+        }
       })
 
       if (changed) saveUnlocked()
@@ -1125,7 +1214,7 @@ export default function AlbumView({ onBackToInicio }) {
 
       if (packEnvelopeStage) packEnvelopeStage.style.display = 'none'
       if (packRevealHeader) packRevealHeader.style.display = 'flex'
-      if (packPullsEl) packPullsEl.style.display = 'flex'
+      if (packPullsEl) packPullsEl.style.display = 'grid'
     }
 
     const resetPackToClosedEnvelope = () => {
@@ -1146,15 +1235,81 @@ export default function AlbumView({ onBackToInicio }) {
       packModal.classList.add('is-open')
     }
 
-    const onEnvelopeClick = () => {
-      const remaining = MUSIC_CARDS.filter((c) => !unlockedIds.has(c.id)).length
-      if (isPackOpening || remaining === 0 || getPackCooldownRemainingMs() > 0) return
+    const packTearCutEl = root.querySelector('#packTearCut')
+    const packTearHandleEl = root.querySelector('#packTearHandle')
+    let isTearing = false
+    let tearStartX = 0
+    let tearProgress = 0
+    let tearWidth = 1
+
+    const resetTearVisual = () => {
+      tearProgress = 0
+      if (packTearCutEl) packTearCutEl.style.width = '0%'
+      if (packTearHandleEl) packTearHandleEl.style.left = '0%'
+      packEnvelopeBtn?.classList.remove('is-tearing')
+    }
+
+    const triggerPackRip = () => {
+      if (isPackOpening || getPackCooldownRemainingMs() > 0) return
       isPackOpening = true
+      isTearing = false
+      if (packTearCutEl) packTearCutEl.style.width = '100%'
+      if (packTearHandleEl) packTearHandleEl.style.left = '100%'
+      packEnvelopeBtn?.classList.remove('is-tearing')
       packEnvelopeBtn?.classList.add('is-ripping')
       setTimeout(() => {
         isPackOpening = false
+        resetTearVisual()
         revealPackCards()
       }, 680)
+    }
+
+    const onEnvelopePointerDown = (e) => {
+      if (!packEnvelopeBtn || isPackOpening || getPackCooldownRemainingMs() > 0) return
+      if (packEnvelopeBtn.disabled) return
+      const rect = packEnvelopeBtn.getBoundingClientRect()
+      tearWidth = Math.max(120, rect.width - 36)
+      tearStartX = e.clientX
+      isTearing = true
+      tearProgress = 0
+      packEnvelopeBtn.classList.add('is-tearing')
+      try {
+        packEnvelopeBtn.setPointerCapture?.(e.pointerId)
+      } catch {
+        // Ignorar
+      }
+    }
+
+    const onEnvelopePointerMove = (e) => {
+      if (!isTearing || !packEnvelopeBtn) return
+      const dx = Math.abs(e.clientX - tearStartX)
+      tearProgress = Math.max(0, Math.min(1, dx / tearWidth))
+      const pct = `${Math.round(tearProgress * 100)}%`
+      if (packTearCutEl) packTearCutEl.style.width = pct
+      if (packTearHandleEl) packTearHandleEl.style.left = pct
+      if (tearProgress >= 0.58) {
+        triggerPackRip()
+      }
+    }
+
+    const onEnvelopePointerUp = (e) => {
+      if (!isTearing) return
+      isTearing = false
+      try {
+        packEnvelopeBtn?.releasePointerCapture?.(e.pointerId)
+      } catch {
+        // Ignorar
+      }
+      if (tearProgress >= 0.58) {
+        triggerPackRip()
+      } else {
+        resetTearVisual()
+      }
+    }
+
+    const onEnvelopeClick = (e) => {
+      // No abrir con un clic simple: solo se rasga deslizando de un costado
+      e.preventDefault()
     }
 
     const onPackTabClick = (e) => {
@@ -1185,17 +1340,13 @@ export default function AlbumView({ onBackToInicio }) {
         }
       }
     }
-    const onPrevClick = () => stepUnlockedIndex(-1)
-    const onNextClick = () => stepUnlockedIndex(1)
-    const onTabCardsClick = () => setActivePane('cards')
-    const onTabInfoClick = () => setActivePane('info')
 
     sectionTabsEl?.addEventListener('click', onSectionClick)
     filtersEl?.addEventListener('click', onFilterClick)
-    prevDetailCardBtn?.addEventListener('click', onPrevClick)
-    nextDetailCardBtn?.addEventListener('click', onNextClick)
-    tabCardsBtn?.addEventListener('click', onTabCardsClick)
-    tabInfoBtn?.addEventListener('click', onTabInfoClick)
+    prevDetailCardBtn?.addEventListener('click', () => stepUnlockedIndex(-1))
+    nextDetailCardBtn?.addEventListener('click', () => stepUnlockedIndex(1))
+    tabCardsBtn?.addEventListener('click', () => setActivePane('cards'))
+    tabInfoBtn?.addEventListener('click', () => setActivePane('info'))
 
     let isSwipingCards = false
     let isHorizontalSwipe = false
@@ -1203,16 +1354,6 @@ export default function AlbumView({ onBackToInicio }) {
     let swipeStartY = 0
     let swipeDeltaX = 0
     let justSwiped = false
-
-    const applySwipeVisual = () => {
-      swipeRaf = 0
-      if (!pocketPopBoxEl) return
-      const isMobileView = window.innerWidth <= 768
-      const maxShift = isMobileView ? 28 : 64
-      const clampedX = Math.max(-maxShift, Math.min(maxShift, swipeDeltaX * 0.5))
-      const rotDeg = (clampedX / maxShift) * (isMobileView ? 3 : 5)
-      pocketPopBoxEl.style.transform = `translate3d(${clampedX}px, 0, 0) rotate(${rotDeg}deg)`
-    }
 
     const onStagePointerDown = (e) => {
       if (e.target.closest('.pc-stack-card-back, .pocket-nav')) return
@@ -1228,22 +1369,23 @@ export default function AlbumView({ onBackToInicio }) {
       if (!isSwipingCards) return
       const dx = e.clientX - swipeStartX
       const dy = e.clientY - swipeStartY
-
       if (!isHorizontalSwipe) {
-        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
-          isHorizontalSwipe = true
-        } else if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx) * 1.3) {
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) isHorizontalSwipe = true
+        else if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx) * 1.3) {
           isSwipingCards = false
           pocketPopBoxEl?.classList.remove('is-dragging')
           return
-        } else {
-          return
-        }
+        } else return
       }
-
       swipeDeltaX = dx
       if (!swipeRaf) {
-        swipeRaf = requestAnimationFrame(applySwipeVisual)
+        swipeRaf = requestAnimationFrame(() => {
+          swipeRaf = 0
+          if (!pocketPopBoxEl) return
+          const maxShift = window.innerWidth <= 768 ? 28 : 64
+          const clampedX = Math.max(-maxShift, Math.min(maxShift, swipeDeltaX * 0.5))
+          pocketPopBoxEl.style.transform = `translate3d(${clampedX}px, 0, 0) rotate(${(clampedX / maxShift) * 4}deg)`
+        })
       }
     }
 
@@ -1252,29 +1394,21 @@ export default function AlbumView({ onBackToInicio }) {
       isSwipingCards = false
       const didHorizontalSwipe = isHorizontalSwipe
       isHorizontalSwipe = false
-
       if (swipeRaf) {
         cancelAnimationFrame(swipeRaf)
         swipeRaf = 0
       }
       pocketPopBoxEl?.classList.remove('is-dragging')
-
       if (didHorizontalSwipe && Math.abs(swipeDeltaX) > 10) {
         justSwiped = true
-        setTimeout(() => {
-          justSwiped = false
-        }, 120)
+        setTimeout(() => (justSwiped = false), 120)
       }
-
-      if (didHorizontalSwipe && swipeDeltaX < -38) {
-        stepUnlockedIndex(1)
-      } else if (didHorizontalSwipe && swipeDeltaX > 38) {
-        stepUnlockedIndex(-1)
-      } else if (pocketPopBoxEl) {
+      if (didHorizontalSwipe && swipeDeltaX < -38) stepUnlockedIndex(1)
+      else if (didHorizontalSwipe && swipeDeltaX > 38) stepUnlockedIndex(-1)
+      else if (pocketPopBoxEl) {
         pocketPopBoxEl.style.transition = `transform 0.2s ${SMOOTH_EASE}`
         pocketPopBoxEl.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)'
       }
-
       swipeDeltaX = 0
     }
 
@@ -1284,51 +1418,30 @@ export default function AlbumView({ onBackToInicio }) {
     window.addEventListener('pointercancel', onWindowPointerUp, { passive: true })
 
     let backdropPointerDown = false
-
     const onDetailPointerDown = (e) => {
-      backdropPointerDown =
-        e.target === detailModal || e.target.classList.contains('card-detail-modal__backdrop')
+      backdropPointerDown = e.target === detailModal || e.target.classList.contains('card-detail-modal__backdrop')
     }
-
     const onDetailClick = (e) => {
       if (justSwiped) return
-      if (
-        backdropPointerDown &&
-        (e.target === detailModal || e.target.classList.contains('card-detail-modal__backdrop'))
-      ) {
+      if (backdropPointerDown && (e.target === detailModal || e.target.classList.contains('card-detail-modal__backdrop'))) {
         closeCardDetail()
       }
       backdropPointerDown = false
     }
-
-    const onDetailPlayClick = () => {
-      const currentCard = getCurrentDetailCard()
-      if (!currentCard) return
-      toggleDetailSnippet(currentCard)
-    }
-
+    const onDetailPlayClick = () => toggleDetailSnippet(getCurrentDetailCard())
     const onKeyDown = (e) => {
       if (!detailModal?.classList.contains('is-open')) return
       if (e.key === 'Escape') closeCardDetail()
       else if (e.key === 'ArrowLeft') stepUnlockedIndex(-1)
       else if (e.key === 'ArrowRight') stepUnlockedIndex(1)
     }
-
     const onVisibilityChange = () => {
-      if (document.hidden) {
-        stopAudioImmediate()
-      }
+      if (document.hidden) stopAudioImmediate()
     }
-
-    const onPageHide = () => {
-      stopAudioImmediate()
-    }
-
     const onClosePack = () => {
       packModal?.classList.remove('is-open')
       clearPackPulls()
     }
-
     const onBackClick = () => {
       stopAudioImmediate()
       closeCardDetail()
@@ -1343,13 +1456,23 @@ export default function AlbumView({ onBackToInicio }) {
     detailPlayBtn?.addEventListener('click', onDetailPlayClick)
     window.addEventListener('keydown', onKeyDown)
     document.addEventListener('visibilitychange', onVisibilityChange)
-    window.addEventListener('pagehide', onPageHide)
+    window.addEventListener('pagehide', stopAudioImmediate)
     openPackBtn?.addEventListener('click', openMysteryPack)
     closePackModalBtn?.addEventListener('click', onClosePack)
     packEnvelopeBtn?.addEventListener('click', onEnvelopeClick)
+    packEnvelopeBtn?.addEventListener('pointerdown', onEnvelopePointerDown)
+    packEnvelopeBtn?.addEventListener('pointermove', onEnvelopePointerMove)
+    packEnvelopeBtn?.addEventListener('pointerup', onEnvelopePointerUp)
+    packEnvelopeBtn?.addEventListener('pointercancel', onEnvelopePointerUp)
     openAnotherPackBtn?.addEventListener('click', resetPackToClosedEnvelope)
     packTabsEl?.addEventListener('click', onPackTabClick)
     backBtn?.addEventListener('click', onBackClick)
+
+    window.__relock3Cards = () => {
+      relockCardsForPack(3)
+      renderAlbum()
+      renderPackTabsData()
+    }
 
     preloadAlbumImages()
     renderAlbum()
@@ -1364,32 +1487,12 @@ export default function AlbumView({ onBackToInicio }) {
       closeCardDetail()
       clearPackPulls()
       backCardPool.length = 0
-      if (backStackContainerEl) backStackContainerEl.innerHTML = ''
-      detailSlots.forEach((entry) => {
-        try {
-          entry.unmount()
-        } catch {
-          // Ignorar
-        }
-      })
+      detailSlots.forEach((entry) => entry.unmount?.())
       detailSlots.clear()
-      if (detailCardHost) detailCardHost.innerHTML = ''
-      mountedCards.forEach((entry) => {
-        try {
-          entry.unmount()
-        } catch {
-          // Ignorar
-        }
-      })
+      mountedCards.forEach((entry) => entry.unmount?.())
       mountedCards.clear()
-      if (gridEl) gridEl.innerHTML = ''
-
       sectionTabsEl?.removeEventListener('click', onSectionClick)
       filtersEl?.removeEventListener('click', onFilterClick)
-      prevDetailCardBtn?.removeEventListener('click', onPrevClick)
-      nextDetailCardBtn?.removeEventListener('click', onNextClick)
-      tabCardsBtn?.removeEventListener('click', onTabCardsClick)
-      tabInfoBtn?.removeEventListener('click', onTabInfoClick)
       pocketStageEl?.removeEventListener('pointerdown', onStagePointerDown)
       window.removeEventListener('pointermove', onWindowPointerMove)
       window.removeEventListener('pointerup', onWindowPointerUp)
@@ -1400,10 +1503,14 @@ export default function AlbumView({ onBackToInicio }) {
       detailPlayBtn?.removeEventListener('click', onDetailPlayClick)
       window.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('visibilitychange', onVisibilityChange)
-      window.removeEventListener('pagehide', onPageHide)
+      window.removeEventListener('pagehide', stopAudioImmediate)
       openPackBtn?.removeEventListener('click', openMysteryPack)
       closePackModalBtn?.removeEventListener('click', onClosePack)
       packEnvelopeBtn?.removeEventListener('click', onEnvelopeClick)
+      packEnvelopeBtn?.removeEventListener('pointerdown', onEnvelopePointerDown)
+      packEnvelopeBtn?.removeEventListener('pointermove', onEnvelopePointerMove)
+      packEnvelopeBtn?.removeEventListener('pointerup', onEnvelopePointerUp)
+      packEnvelopeBtn?.removeEventListener('pointercancel', onEnvelopePointerUp)
       openAnotherPackBtn?.removeEventListener('click', resetPackToClosedEnvelope)
       packTabsEl?.removeEventListener('click', onPackTabClick)
       backBtn?.removeEventListener('click', onBackClick)
@@ -1418,17 +1525,17 @@ export default function AlbumView({ onBackToInicio }) {
 
     const isMobile = window.innerWidth <= 768
     const unmountGalaxy = mountGalaxyBackground(galaxyHost, {
-      density: isMobile ? 0.28 : 0.5,
-      glowIntensity: 0.2,
-      flareIntensity: 0.75,
-      starSpeed: 0.22,
-      starSize: 0.95,
+      density: isMobile ? 0.65 : 0.72,
+      glowIntensity: isMobile ? 0.65 : 0.45,
+      flareIntensity: isMobile ? 1.25 : 0.95,
+      starSpeed: isMobile ? 0.35 : 0.25,
+      starSize: isMobile ? 1.55 : 1.15,
       starColors: COLORFUL_STARS,
-      saturation: 0.85,
-      twinkleIntensity: 0.22,
-      speed: 0.7,
-      rotationSpeed: 0.04,
-      layers: isMobile ? 1 : 2,
+      saturation: 0.95,
+      twinkleIntensity: 0.32,
+      speed: 0.85,
+      rotationSpeed: 0.05,
+      layers: isMobile ? 2 : 2,
       direction: 'forward',
       mouseInteraction: false,
       mouseRepulsion: false,
@@ -1436,7 +1543,7 @@ export default function AlbumView({ onBackToInicio }) {
       clickWarp: false,
       hueShift: 140,
       opacity: 1,
-      dpr: 1,
+      dpr: isMobile ? 1.25 : 1,
     })
 
     return () => {
@@ -1444,8 +1551,10 @@ export default function AlbumView({ onBackToInicio }) {
     }
   }, [theme])
 
+  const activePackMeta = PACK_TYPES.find((p) => p.id === selectedPackType) || PACK_TYPES[0]
+
   return (
-    <div className={`album-section-page ${theme === "light" ? "is-light-theme" : "is-dark-theme"}`} ref={rootRef}>
+    <div className={`album-section-page ${theme === 'light' ? 'is-light-theme' : 'is-dark-theme'}`} ref={rootRef}>
       {theme === 'light' ? (
         <div
           className="day-rays-bg-layer"
@@ -1495,402 +1604,46 @@ export default function AlbumView({ onBackToInicio }) {
         ></div>
       )}
 
-            <style>{`
-        @media (max-width: 768px) {
-          .album-section-page .cards-grid {
-            display: grid !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 0.75rem !important;
-          }
-          .album-section-page .card-slot {
-            min-width: 0 !important;
-          }
-          .album-section-page .pack-pulls {
-            display: grid !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 0.75rem !important;
-            width: 100% !important;
-            align-items: start !important;
-            justify-items: center !important;
-          }
-          .album-section-page .pack-pull-item {
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: center !important;
-            gap: 0.45rem !important;
-            width: 100% !important;
-            min-width: 0 !important;
-          }
-          .album-section-page .pack-pull-tag {
-            font-size: 0.72rem !important;
-            text-align: center !important;
-            white-space: nowrap !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
-            max-width: 100% !important;
-          }
-          .album-section-page .pack-modal__box--v2 {
-            max-height: 90vh !important;
-            overflow-y: auto !important;
-          }
-        }
-
-        /* === NUEVO DISEÑO CENTRO DE SOBRES (estilo referencia) === */
-        .album-section-page .pack-modal__box--v2 {
-          background: #f8fafc !important;
-          color: #0f172a !important;
-          border: 1px solid #e2e8f0 !important;
-          border-radius: 22px !important;
-          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35) !important;
-          padding: 1.25rem !important;
-        }
-        .album-section-page .pack-modal__header .album-tag {
-          color: #475569 !important;
-          letter-spacing: 0.08em !important;
-        }
-        .album-section-page .pack-modal__header h2 {
-          color: #0f172a !important;
-          font-weight: 800 !important;
-        }
-        .album-section-page #closePackModalBtn {
-          background: #f1f5f9 !important;
-          color: #334155 !important;
-          border: 1px solid #cbd5e1 !important;
-        }
-        .album-section-page #closePackModalBtn:hover {
-          background: #e2e8f0 !important;
-        }
-        .album-section-page .pack-tabs {
-          background: #ffffff !important;
-          border: 1px solid #e2e8f0 !important;
-          border-radius: 16px !important;
-          padding: 0.45rem !important;
-          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
-          gap: 0.5rem !important;
-        }
-        .album-section-page .pack-tab {
-          color: #475569 !important;
-          background: transparent !important;
-          border: 1px solid transparent !important;
-          border-radius: 12px !important;
-          font-weight: 600 !important;
-        }
-        .album-section-page .pack-tab.is-active {
-          background: #1e293b !important;
-          color: #ffffff !important;
-          border-color: #1e293b !important;
-        }
-        .album-section-page .pack-tab-count {
-          background: #e2e8f0 !important;
-          color: #0f172a !important;
-          border-radius: 999px !important;
-          padding: 0.1rem 0.48rem !important;
-          font-weight: 800 !important;
-        }
-        .album-section-page .pack-tab.is-active .pack-tab-count {
-          background: rgba(255,255,255,0.2) !important;
-          color: #ffffff !important;
-        }
-
-        /* Sobre horizontal metálico/holográfico con bordes dentados */
-        .album-section-page .pack-envelope-stage {
-          padding: 0.75rem 0 !important;
-        }
-        .album-section-page .pack-envelope {
-          width: 100% !important;
-          max-width: 440px !important;
-          min-height: 165px !important;
-          border-radius: 12px !important;
-          border: 1px solid #cbd5e1 !important;
-          background: linear-gradient(
-            125deg,
-            #e2e8f0 0%,
-            #f8fafc 18%,
-            #dbeafe 34%,
-            #fce7f3 50%,
-            #dcfce7 66%,
-            #fef9c3 82%,
-            #e2e8f0 100%
-          ) !important;
-          box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
-          position: relative !important;
-          overflow: hidden !important;
-          display: flex !important;
-          align-items: center !important;
-          justify-content: center !important;
-          padding: 1.15rem 1.75rem !important;
-          color: #0f172a !important;
-        }
-        .album-section-page .pack-envelope::before,
-        .album-section-page .pack-envelope::after {
-          content: '' !important;
-          position: absolute !important;
-          top: 0 !important;
-          bottom: 0 !important;
-          width: 18px !important;
-          background: repeating-linear-gradient(
-            to bottom,
-            rgba(148, 163, 184, 0.55) 0px,
-            rgba(148, 163, 184, 0.55) 3px,
-            rgba(255, 255, 255, 0.75) 3px,
-            rgba(255, 255, 255, 0.75) 6px
-          ) !important;
-          pointer-events: none !important;
-        }
-        .album-section-page .pack-envelope::before {
-          left: 0 !important;
-          border-right: 1px solid rgba(148, 163, 184, 0.4) !important;
-        }
-        .album-section-page .pack-envelope::after {
-          right: 0 !important;
-          border-left: 1px solid rgba(148, 163, 184, 0.4) !important;
-        }
-        .album-section-page .pack-envelope__flap {
-          display: none !important;
-        }
-        .album-section-page .pack-envelope__body {
-          display: flex !important;
-          flex-direction: column !important;
-          align-items: center !important;
-          justify-content: center !important;
-          gap: 0.4rem !important;
-          padding: 0 !important;
-          background: transparent !important;
-          text-align: center !important;
-          color: #0f172a !important;
-        }
-        .album-section-page .pack-envelope__badge {
-          display: none !important;
-        }
-        .album-section-page .pack-envelope__title {
-          font-size: 1.25rem !important;
-          line-height: 1.1 !important;
-          letter-spacing: 0.08em !important;
-          color: #0f172a !important;
-          background: none !important;
-          -webkit-text-fill-color: #0f172a !important;
-          font-weight: 900 !important;
-        }
-        .album-section-page .pack-envelope__title br {
-          display: none !important;
-        }
-        .album-section-page #packEnvelopeSub {
-          color: #334155 !important;
-          font-size: 0.85rem !important;
-          font-weight: 600 !important;
-        }
-        .album-section-page .pack-timer-boxes {
-          display: inline-flex !important;
-          align-items: center !important;
-          gap: 0.25rem !important;
-          margin-top: 0.2rem !important;
-        }
-        .album-section-page .pack-timer-box {
-          display: inline-flex !important;
-          align-items: center !important;
-          justify-content: center !important;
-          min-width: 2.3rem !important;
-          padding: 0.3rem 0.45rem !important;
-          border-radius: 8px !important;
-          border: 1px solid #94a3b8 !important;
-          background: rgba(255, 255, 255, 0.72) !important;
-          color: #0f172a !important;
-          font-weight: 800 !important;
-          font-size: 0.95rem !important;
-          font-variant-numeric: tabular-nums !important;
-          line-height: 1 !important;
-        }
-        .album-section-page .pack-timer-sep {
-          color: #475569 !important;
-          font-weight: 800 !important;
-        }
-        .album-section-page .pack-envelope__cta {
-          color: #1e293b !important;
-          background: transparent !important;
-          border: none !important;
-          padding: 0.15rem 0 0 !important;
-          font-size: 0.84rem !important;
-          font-weight: 600 !important;
-        }
-        .album-section-page .pack-locked-card,
-        .album-section-page .pack-owned-row,
-        .album-section-page .pack-empty-state {
-          background: #ffffff !important;
-          border: 1px solid #e2e8f0 !important;
-          color: #0f172a !important;
-        }
-        .album-section-page .pack-locked-info span,
-        .album-section-page .pack-owned-hint,
-        .album-section-page .pack-owned-meta {
-          color: #475569 !important;
-        }
-        .album-section-page .pack-reveal-header span {
-          color: #0f172a !important;
-          font-weight: 700 !important;
-        }
-
-        /* === MODO DÍA (is-light-theme) === */
-        .album-section-page.is-light-theme {
-          background: transparent !important;
-          color: #0f172a !important;
-          min-height: 100vh !important;
-        }
-        .album-section-page.is-light-theme .galaxy-bg-layer {
-          opacity: 0 !important;
-          transition: opacity 0.25s ease !important;
-        }
-        .album-section-page.is-light-theme .album-tag {
-          color: #64748b !important;
-        }
-        .album-section-page.is-light-theme h1 {
-          color: #0f172a !important;
-        }
-        .album-section-page.is-light-theme .album-stats {
-          background: #f1f5f9 !important;
-          color: #0f172a !important;
-          border: 1px solid #cbd5e1 !important;
-        }
-        .album-section-page.is-light-theme .album-btn {
-          background: #ffffff !important;
-          color: #0f172a !important;
-          border: 1px solid #cbd5e1 !important;
-        }
-        .album-section-page.is-light-theme .album-btn--primary {
-          background: #1e293b !important;
-          color: #ffffff !important;
-          border-color: #1e293b !important;
-        }
-        /* Pestañas Música / Memes con línea de separación en ambos temas */
-        .album-section-page #albumSectionTabs {
-          border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
-          padding-bottom: 0 !important;
-          gap: 0 !important;
-        }
-        .album-section-page #albumSectionTabs .album-chip {
-          flex: 1 !important;
-          background: transparent !important;
-          border: none !important;
-          border-bottom: 2px solid transparent !important;
-          border-radius: 0 !important;
-          color: #94a3b8 !important;
-          font-weight: 600 !important;
-          padding: 0.65rem 0.5rem !important;
-        }
-        .album-section-page #albumSectionTabs .album-chip.is-active {
-          color: #fde047 !important;
-          border-bottom-color: #fde047 !important;
-        }
-        .album-section-page.is-light-theme #albumSectionTabs {
-          border-bottom-color: #e2e8f0 !important;
-        }
-        .album-section-page.is-light-theme #albumSectionTabs .album-chip {
-          color: #64748b !important;
-        }
-        .album-section-page.is-light-theme #albumSectionTabs .album-chip.is-active {
-          color: #0f172a !important;
-          border-bottom-color: #0f172a !important;
-        }
-        .album-section-page.is-light-theme #albumFilters .album-chip {
-          background: #ffffff !important;
-          color: #334155 !important;
-          border: 1px solid #cbd5e1 !important;
-        }
-        .album-section-page.is-light-theme #albumFilters .album-chip.is-active {
-          background: #1e293b !important;
-          color: #ffffff !important;
-          border-color: #1e293b !important;
-        }
-        .album-section-page.is-light-theme .card-meta-label {
-          color: #334155 !important;
-        }
-        .album-section-page.is-light-theme #memesComingSoon {
-          background: #ffffff !important;
-          border-color: #cbd5e1 !important;
-          color: #0f172a !important;
-        }
-
-        .album-section-page .pack-owned-thumb {
-          width: 38px !important;
-          height: 52px !important;
-          object-fit: cover !important;
-          border-radius: 6px !important;
-          border: 1px solid #cbd5e1 !important;
-          box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
-          flex-shrink: 0 !important;
-        }
-        .album-section-page .pack-owned-row {
-          display: flex !important;
-          align-items: center !important;
-          gap: 0.75rem !important;
-          padding: 0.5rem 0.75rem !important;
-        }
-        .album-section-page .pack-complete-badge {
-          font-size: 2rem !important;
-          line-height: 1 !important;
-          margin-bottom: 0.25rem !important;
-        }
-        .album-section-page .pack-complete-title {
-          color: #0f172a !important;
-          font-size: 1.05rem !important;
-          font-weight: 800 !important;
-        }
-        .album-section-page .pack-complete-sub {
-          color: #475569 !important;
-          font-size: 0.88rem !important;
-          max-width: 340px !important;
-        }
-        .album-section-page .pack-envelope__body {
-          border: none !important;
-          box-shadow: none !important;
-        }
-        .album-section-page .pack-envelope__title {
-          font-size: 1.5rem !important;
-          letter-spacing: 0.14em !important;
-        }
-      `}</style>
       <div className="album-app" style={{ position: 'relative', zIndex: 2, background: 'transparent' }}>
-        <header className="album-topbar">
-          <div className="album-title-group">
-            <span className="album-tag">COLECCIÓN MUSICAL · HOLO WEBGL</span>
-            <h1>Álbum de Cartas</h1>
+        <header className="album-topbar album-topbar--split">
+          <div className="album-topbar__left">
+            <div className="album-title-group">
+              <span className="album-tag">COLECCIÓN MUSICAL · HOLO WEBGL</span>
+              <h1>Álbum de Cartas</h1>
+            </div>
+
+            <div className="album-controls">
+              <button
+                type="button"
+                className="album-btn album-theme-toggle"
+                onClick={toggleTheme}
+                aria-label={theme === 'light' ? 'Cambiar a modo noche' : 'Cambiar a modo día'}
+              >
+                {theme === 'light' ? 'Noche' : 'Día'}
+              </button>
+              <span className="album-stats" id="albumStats">Cartas: 2 / {MUSIC_CARDS.length}</span>
+              <button type="button" className="album-btn album-btn--primary" id="openPackBtn">
+                Abrir sobre
+              </button>
+              <button type="button" className="album-btn" id="backToStartBtn">
+                ← Inicio
+              </button>
+            </div>
           </div>
 
-          <div className="album-controls">
-            <button
-              type="button"
-              className="album-btn album-theme-toggle"
-              onClick={toggleTheme}
-              aria-label={theme === 'light' ? 'Cambiar a modo noche' : 'Cambiar a modo día'}
-            >
-              {theme === 'light' ? 'Noche' : 'Día'}
+          <nav
+            id="albumSectionTabs"
+            className="album-section-tabs"
+            aria-label="Secciones del álbum"
+          >
+            <button type="button" className="album-chip is-active" data-section="music">
+              Música
             </button>
-            <span className="album-stats" id="albumStats">Cartas: 0 / 0</span>
-            <button type="button" className="album-btn album-btn--primary" id="openPackBtn">
-              Abrir sobre
+            <button type="button" className="album-chip" data-section="memes">
+              ? Memes
             </button>
-            <button type="button" className="album-btn" id="backToStartBtn">
-              ← Inicio
-            </button>
-          </div>
+          </nav>
         </header>
-
-        <nav
-          id="albumSectionTabs"
-          aria-label="Secciones del álbum"
-          style={{
-            display: 'flex',
-            gap: '0.5rem',
-            marginBottom: '0.85rem',
-            flexWrap: 'wrap',
-          }}
-        >
-          <button type="button" className="album-chip is-active" data-section="music">
-            Música
-          </button>
-          <button type="button" className="album-chip" data-section="memes">
-            ? Memes
-          </button>
-        </nav>
 
         <section className="album-toolbar" id="albumToolbar" aria-label="Filtros del álbum">
           <div className="album-filters" id="albumFilters">
@@ -1953,36 +1706,23 @@ export default function AlbumView({ onBackToInicio }) {
         <button type="button" className="card-detail-modal__close" id="closeDetailModalBtn" aria-label="Cerrar">✕</button>
 
         <div className="pc-detail-layout" id="detailWorkspace">
-          <button
-            type="button"
-            className="mobile-side-tab mobile-side-tab--left"
-            id="tabCardsBtn"
-            aria-label="Volver a cartas"
-          >
+          <button type="button" className="mobile-side-tab mobile-side-tab--left" id="tabCardsBtn" aria-label="Volver a cartas">
             <span>CARTAS</span>
           </button>
 
           <div className="mobile-stage-row">
             <div className="pc-detail-left mobile-drawer mobile-drawer--cards" id="cardsDrawer">
-              <div
-                className="pocket-stage pc-stack-stage"
-                id="pocketStage"
-                style={{ touchAction: 'none' }}
-              >
+              <div className="pocket-stage pc-stack-stage" id="pocketStage" style={{ touchAction: 'none' }}>
                 <button type="button" className="pocket-nav pocket-nav--prev" id="prevDetailCardBtn" aria-label="Carta anterior">‹</button>
-
                 <div className="pocket-center-wrap pc-stack-front" id="pocketCenterWrap">
                   <div className="pocket-stars" id="pocketStars" aria-hidden="true"></div>
                   <div className="pocket-pop-box" id="pocketPopBox">
                     <div className="pocket-card-host" id="detailCardHost"></div>
                   </div>
                 </div>
-
                 <div className="pc-stack-back-group" id="backStackContainer" aria-label="Cartas siguientes"></div>
-
                 <button type="button" className="pocket-nav pocket-nav--next" id="nextDetailCardBtn" aria-label="Carta siguiente">›</button>
               </div>
-
               <div className="pocket-dots" id="pocketDots" aria-label="Selector de cartas"></div>
             </div>
 
@@ -1998,12 +1738,7 @@ export default function AlbumView({ onBackToInicio }) {
             </aside>
           </div>
 
-          <button
-            type="button"
-            className="mobile-side-tab mobile-side-tab--right"
-            id="tabInfoBtn"
-            aria-label="Ver información"
-          >
+          <button type="button" className="mobile-side-tab mobile-side-tab--right" id="tabInfoBtn" aria-label="Ver información">
             <span>INFO</span>
           </button>
 
@@ -2018,10 +1753,26 @@ export default function AlbumView({ onBackToInicio }) {
         <div className="pack-modal__box pack-modal__box--v2">
           <div className="pack-modal__header">
             <div>
-              <span className="album-tag">SOBRE SORPRESA</span>
-              <h2 style={{ margin: '2px 0 0', fontSize: '1.1rem' }}>Centro de Sobres</h2>
+              <span className="album-tag">SOBRE SORPRESA · 3 CATEGORÍAS</span>
+              <h2 style={{ margin: '2px 0 0', fontSize: '1.15rem' }}>Centro de Sobres</h2>
             </div>
             <button type="button" className="album-btn" id="closePackModalBtn">Cerrar</button>
+          </div>
+
+          {/* Apartado de los 3 tipos de sobres: Plateado, Dorado y Diamante */}
+          <div className="pack-tiers-grid" role="group" aria-label="Tipos de sobres disponibles">
+            {PACK_TYPES.map((pack) => (
+              <button
+                key={pack.id}
+                type="button"
+                className={`pack-tier-card pack-tier-card--${pack.id} ${selectedPackType === pack.id ? 'is-selected' : ''} ${!pack.available ? 'is-locked' : ''}`}
+                onClick={() => setSelectedPackType(pack.id)}
+              >
+                <span className="pack-tier-badge">{pack.available ? pack.tier : 'Próximamente'}</span>
+                <strong className="pack-tier-name">{pack.name}</strong>
+                <span className="pack-tier-desc">{pack.desc}</span>
+              </button>
+            ))}
           </div>
 
           <div className="pack-tabs" id="packTabs" role="tablist" aria-label="Secciones del sobre">
@@ -2040,32 +1791,66 @@ export default function AlbumView({ onBackToInicio }) {
             <div className="pack-envelope-stage" id="packEnvelopeStage">
               <button
                 type="button"
-                className="pack-envelope"
+                className={`pack-envelope pack-envelope--${activePackMeta.id} ${!activePackMeta.available ? 'is-coming-soon' : ''}`}
                 id="packEnvelopeBtn"
-                aria-label="Rasgar y abrir sobre musical"
+                aria-label={
+                  activePackMeta.available
+                    ? `Rasgar y abrir ${activePackMeta.name}`
+                    : `${activePackMeta.name} - Próximamente`
+                }
+                disabled={!activePackMeta.available}
               >
-                <span className="pack-envelope__flap">
-                  <span className="pack-envelope__tear-line"></span>
-                </span>
+                <span className="pack-envelope__crimp pack-envelope__crimp--left" aria-hidden="true"></span>
+                <span className="pack-envelope__crimp pack-envelope__crimp--right" aria-hidden="true"></span>
+                <span className="pack-envelope__sheen" aria-hidden="true"></span>
+                {activePackMeta.available && (
+                  <>
+                    <span className="pack-tear-line" id="packTearLine" aria-hidden="true">
+                      <span className="pack-tear-cut" id="packTearCut"></span>
+                      <span className="pack-tear-handle" id="packTearHandle">⟶</span>
+                    </span>
+                  </>
+                )}
                 <span className="pack-envelope__body">
-                  <span className="pack-envelope__badge">COLECCIÓN MUSICAL</span>
-                  <strong className="pack-envelope__title">SOBRE</strong>
-                  <span id="packEnvelopeSub" style={{ fontSize: '0.78rem', opacity: 0.9, letterSpacing: '0.04em' }}>
-                    3 cartas por descubrir
+                  <span className="pack-envelope__badge">
+                    {activePackMeta.available
+                      ? `${activePackMeta.name.toUpperCase()} · ${activePackMeta.tier.toUpperCase()}`
+                      : `PRÓXIMAMENTE · ${activePackMeta.tier.toUpperCase()}`}
                   </span>
-                  <span className="pack-envelope__cta" id="packEnvelopeCta">Clic para rasgar</span>
+                  <strong className="pack-envelope__title">{activePackMeta.name.toUpperCase()}</strong>
+                  {activePackMeta.available ? (
+                    <>
+                      <span id="packEnvelopeSub" style={{ fontSize: '0.82rem', fontWeight: 600 }}>
+                        Salen 3 cartas básicas
+                      </span>
+                      <span className="pack-envelope__cta" id="packEnvelopeCta">
+                        Desliza de un costado para rasgar →
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="pack-envelope__soon-desc">{activePackMeta.desc}</span>
+                      <span className="pack-envelope__cta pack-envelope__cta--soon">
+                        Próximamente · No disponible
+                      </span>
+                    </>
+                  )}
                 </span>
               </button>
             </div>
 
-            <div className="pack-reveal-header" id="packRevealHeader" style={{ display: 'none' }}>
-              <span>Cartas reveladas</span>
-              <button type="button" className="album-btn album-btn--primary" id="openAnotherPackBtn">
-                Abrir otro sobre
-              </button>
-            </div>
+            {activePackMeta.available && (
+              <>
+                <div className="pack-reveal-header" id="packRevealHeader" style={{ display: 'none' }}>
+                  <span>Cartas reveladas</span>
+                  <button type="button" className="album-btn album-btn--primary" id="openAnotherPackBtn">
+                    Abrir otro sobre
+                  </button>
+                </div>
 
-            <div className="pack-pulls" id="packPulls" style={{ display: 'none' }}></div>
+                <div className="pack-pulls" id="packPulls" style={{ display: 'none' }}></div>
+              </>
+            )}
           </div>
 
           <div className="pack-pane" id="packPaneLocked" style={{ display: 'none' }}>

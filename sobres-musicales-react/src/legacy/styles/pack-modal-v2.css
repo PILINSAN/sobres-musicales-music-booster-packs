@@ -1,196 +1,312 @@
-/* ===== OPCIÓN 1: SOBRE CERRADO CON RASGADO + TABS ===== */
+/* ===== CENTRO DE SOBRES V9: 3 CATEGORÍAS + CARTAS REVELADAS REALES EN MÓVIL ===== */
 .pack-modal__box--v2 {
-  max-width: 680px;
-  width: min(94vw, 680px);
+  max-width: 700px;
+  width: min(94vw, 700px);
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35) !important;
+  padding: 1.2rem !important;
+}
+
+.pack-tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 10px;
+}
+
+.pack-tier-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 11px;
+  border-radius: 14px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.pack-tier-card:hover {
+  transform: translateY(-2px);
+}
+
+.pack-tier-card.is-selected {
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+}
+
+.pack-tier-card--silver {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  border-color: #94a3b8;
+}
+.pack-tier-card--silver.is-selected {
+  border-color: #334155;
+}
+
+.pack-tier-card--gold {
+  background: linear-gradient(135deg, #fefce8 0%, #fde68a 100%);
+  border-color: #f59e0b;
+}
+.pack-tier-card--gold.is-selected {
+  border-color: #b45309;
+}
+
+.pack-tier-card--diamond {
+  background: linear-gradient(135deg, #ecfeff 0%, #bae6fd 52%, #e0e7ff 100%);
+  border-color: #0ea5e9;
+}
+.pack-tier-card--diamond.is-selected {
+  border-color: #0369a1;
+}
+
+.pack-tier-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+}
+
+.pack-tier-name {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.pack-tier-desc {
+  font-size: 0.68rem;
+  line-height: 1.25;
+  color: #334155;
+}
+
+.pack-coming-tier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 28px 18px;
+  border-radius: 16px;
+  margin: 10px 0;
+  border: 2px dashed #cbd5e1;
+}
+.pack-coming-tier--gold {
+  background: linear-gradient(135deg, #fefce8, #fef3c7);
+  border-color: #f59e0b;
+}
+.pack-coming-tier--diamond {
+  background: linear-gradient(135deg, #ecfeff, #e0f2fe);
+  border-color: #0ea5e9;
+}
+.pack-coming-tier strong {
+  font-size: 1.2rem;
+  color: #0f172a;
+}
+.pack-coming-tier p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #334155;
+  max-width: 340px;
 }
 
 .pack-tabs {
   display: flex;
-  gap: 8px;
-  margin: 14px 0 18px;
-  padding: 4px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 6px;
+  margin: 10px 0 14px;
+  padding: 5px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
   flex-wrap: wrap;
 }
 
 .pack-tab {
   flex: 1;
-  min-width: 120px;
+  min-width: 100px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 9px 12px;
-  border-radius: 9px;
+  padding: 9px 10px;
+  border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
-  color: #94a3b8;
-  font-size: 0.82rem;
+  color: #475569;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-.pack-tab:hover {
-  color: #f8fafc;
 }
 
 .pack-tab.is-active {
-  background: rgba(250, 204, 21, 0.14);
-  border-color: rgba(250, 204, 21, 0.45);
-  color: #fde047;
+  background: #1e293b;
+  border-color: #1e293b;
+  color: #ffffff;
 }
 
 .pack-tab-count {
   padding: 1px 7px;
   border-radius: 999px;
   font-size: 0.72rem;
-  background: rgba(255, 255, 255, 0.1);
-  color: #e2e8f0;
+  background: #e2e8f0;
+  color: #0f172a;
+}
+.pack-tab.is-active .pack-tab-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
 }
 
 .pack-envelope-stage {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 26px 0 22px;
+  padding: 14px 0;
 }
 
 .pack-envelope {
-  position: relative;
-  width: 215px;
-  height: 300px;
-  padding: 0;
-  border: none;
-  background: transparent;
+  width: 100%;
+  max-width: 440px;
+  min-height: 165px;
+  border-radius: 14px;
+  border: 1px solid #94a3b8;
+  background: linear-gradient(125deg, #e2e8f0 0%, #f8fafc 22%, #dbeafe 42%, #fce7f3 60%, #e2e8f0 100%);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+  padding: 1.1rem 1.5rem;
+  color: #0f172a;
   cursor: pointer;
-  perspective: 900px;
   display: flex;
-  flex-direction: column;
-  filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.65));
-  transition: transform 0.25s ease;
-}
-
-.pack-envelope:hover {
-  transform: translateY(-6px) rotate(-1.5deg) scale(1.03);
+  align-items: center;
+  justify-content: center;
 }
 
 .pack-envelope__flap {
-  position: relative;
-  height: 44px;
-  border-radius: 14px 14px 0 0;
-  background: linear-gradient(125deg, #1f2937, #4c1d95 45%, #0f172a 85%);
-  border: 1px solid rgba(250, 204, 21, 0.55);
-  border-bottom: none;
-  overflow: hidden;
-  transform-origin: left center;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
-}
-
-.pack-envelope__tear-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: repeating-linear-gradient(
-    90deg,
-    #fde047 0 8px,
-    transparent 8px 14px
-  );
-  opacity: 0.9;
+  display: none;
 }
 
 .pack-envelope__body {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   align-items: center;
-  padding: 24px 16px 20px;
-  border-radius: 0 0 14px 14px;
-  background:
-    linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(167, 139, 250, 0.22), rgba(56, 189, 248, 0.14)),
-    #0f172a;
-  border: 1px solid rgba(250, 204, 21, 0.45);
-  border-top: none;
-  color: #f8fafc;
+  gap: 6px;
   text-align: center;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
 }
 
 .pack-envelope__badge {
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  color: #fde047;
-  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: #475569;
+  font-weight: 800;
 }
 
 .pack-envelope__title {
-  font-size: 1.55rem;
-  line-height: 1.05;
+  font-size: 1.35rem;
   letter-spacing: 0.08em;
-  background: linear-gradient(90deg, #fde047, #f472b6, #38bdf8);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.pack-timer-boxes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+.pack-timer-box {
+  min-width: 2.2rem;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1px solid #94a3b8;
+  background: rgba(255, 255, 255, 0.78);
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.pack-timer-sep {
+  color: #475569;
+  font-weight: 800;
 }
 
 .pack-envelope__cta {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: rgba(250, 204, 21, 0.16);
-  border: 1px solid rgba(250, 204, 21, 0.4);
-  color: #fef08a;
-}
-
-/* Animación de rasgado al hacer clic */
-.pack-envelope.is-ripping .pack-envelope__flap {
-  transform: translate(34px, -26px) rotate(18deg);
-  opacity: 0;
-}
-
-.pack-envelope.is-ripping .pack-envelope__body {
-  transform: scale(1.06);
-  opacity: 0;
+  color: #1e293b;
 }
 
 .pack-reveal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 14px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #cbd5e1;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+/* Grid de 3 cartas reveladas (nunca se colapsa a un punto) */
+.pack-pulls {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+  align-items: start !important;
 }
 
 .pack-pull-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  animation: packCardPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pack-pull-card-host {
+  width: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  animation: packCardPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  justify-content: center;
+}
+
+.pack-pull-img {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 5 / 7 !important;
+  object-fit: cover !important;
+  border-radius: 10px !important;
+  border: 2px solid #cbd5e1 !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22) !important;
+  display: block !important;
 }
 
 .pack-pull-tag {
   font-size: 0.74rem;
-  font-weight: 700;
-  color: #94a3b8;
+  font-weight: 800;
+  color: #0f172a;
+  text-align: center;
+  line-height: 1.2;
 }
-
 .pack-pull-tag.is-new {
-  color: #facc15;
+  color: #b45309;
+}
+.pack-pull-sub {
+  font-size: 0.66rem;
+  color: #475569;
+  text-align: center;
 }
 
 @keyframes packCardPop {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.92);
+    transform: translateY(14px) scale(0.94);
   }
   to {
     opacity: 1;
@@ -202,63 +318,47 @@
 .pack-owned-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+}
+
+.pack-locked-card,
+.pack-owned-row,
+.pack-empty-state {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+  border-radius: 12px;
 }
 
 .pack-locked-card {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px dashed rgba(148, 163, 184, 0.32);
+  gap: 12px;
+  padding: 10px 12px;
 }
-
 .pack-locked-silhouette {
-  width: 42px;
-  height: 54px;
+  width: 40px;
+  height: 52px;
   border-radius: 8px;
   display: grid;
   place-items: center;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 800;
+  background: #f1f5f9;
   color: #64748b;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.25);
 }
-
 .pack-locked-info {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 2px;
 }
-
-.pack-locked-info strong {
-  color: #e2e8f0;
-  font-size: 0.9rem;
-}
-
-.pack-locked-info span {
-  color: #94a3b8;
-  font-size: 0.76rem;
-}
-
 .pack-locked-badge {
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
   padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(250, 204, 21, 0.12);
-  color: #fde047;
-}
-
-.pack-owned-hint {
-  margin: 0 0 10px;
-  font-size: 0.76rem;
-  color: #94a3b8;
+  background: #fef3c7;
+  color: #92400e;
 }
 
 .pack-owned-row {
@@ -266,72 +366,36 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
-  color: #f8fafc;
-  text-align: left;
+  padding: 8px 10px;
   cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease;
 }
-
-.pack-owned-row:hover {
-  background: rgba(250, 204, 21, 0.08);
-  border-color: rgba(250, 204, 21, 0.35);
+.pack-owned-thumb {
+  width: 38px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
 }
-
-.pack-owned-check {
-  color: #4ade80;
-  font-weight: 800;
-}
-
 .pack-owned-name {
   flex: 1;
   font-weight: 700;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
+  text-align: left;
 }
-
 .pack-owned-meta {
-  color: #94a3b8;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
+  color: #64748b;
 }
-
 .pack-owned-count {
-  min-width: 34px;
-  text-align: center;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 800;
-  background: rgba(167, 139, 250, 0.2);
-  color: #ddd6fe;
+  background: #ede9fe;
+  color: #5b21b6;
 }
 
-.pack-empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 26px 16px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
-  text-align: center;
-}
-
-.pack-empty-state strong {
-  color: #fde047;
-  font-size: 0.96rem;
-}
-
-.pack-empty-state span {
-  font-size: 0.8rem;
-  color: #94a3b8;
-}
-
-/* ===== GRID DEL ÁLBUM: SIEMPRE DE A 4 EN ESCRITORIO ===== */
+/* ===== GRID DEL ÁLBUM ===== */
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -345,13 +409,23 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .pack-tiers-grid {
     grid-template-columns: 1fr;
+  }
+  .pack-pulls {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .pack-pull-tag {
+    font-size: 0.68rem;
   }
 }
 
-/* ===== DESBLOQUEAR SCROLL VERTICAL (PC TOUCHPAD + CELULAR) ===== */
 html,
 body,
 #root,
@@ -370,24 +444,14 @@ body,
   padding-bottom: 60px;
 }
 
-/* ===== BORDE SUAVE EN CADA CARTA PARA DIFERENCIARLAS ===== */
-.card-slot .holo-card {
-  border-radius: 15px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 12px 28px rgba(0, 0, 0, 0.45);
-  transition: box-shadow 0.25s ease;
+.card-slot {
+  position: relative;
 }
-
-.card-slot:hover .holo-card {
-  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.35), 0 16px 34px rgba(0, 0, 0, 0.6);
-}
-
-/* Cartas bloqueadas: no spoilear la imagen ni el nombre */
-.card-slot.is-locked .holo-card {
+.card-slot.is-locked .holo-card,
+.card-slot.is-locked img {
   filter: blur(14px) brightness(0.18) saturate(0.2);
   pointer-events: none;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
-
 .card-slot.is-locked::after {
   content: '?';
   position: absolute;
@@ -400,77 +464,673 @@ body,
   pointer-events: none;
 }
 
-.card-slot {
+
+/* ===== SOBRE HOLOGRÁFICO SELLADO (PLATEADO / DORADO / DIAMANTE) + ANIMACIÓN ===== */
+.pack-envelope-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 8px 18px;
+}
+
+.pack-envelope {
   position: relative;
-}
-
-/* Borde sutil para las cartas de la pila trasera en el detalle */
-.pc-stack-card-back {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 20px rgba(0, 0, 0, 0.45);
-}
-
-/* ===== BORDE SUAVE + BLOOM / RESPLANDOR QUE SE MUEVE CON LA CARTA ===== */
-.card-slot .holo-card {
-  border-radius: 15px;
-  box-shadow: none !important;
-  overflow: visible !important;
-}
-
-/* El rotor es el que se inclina en 3D: al poner el glow aquí, la luz se mueve con la carta */
-.card-slot .holo-card__rotor {
-  border-radius: 15px;
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--hc-border, #fde047) 28%, transparent),
-    0 0 22px -6px color-mix(in srgb, var(--hc-border, #fde047) 42%, transparent),
-    0 14px 28px rgba(0, 0, 0, 0.45);
-  transition: box-shadow 0.28s ease;
-}
-
-/* Al pasar el mouse o inclinarla, el bloom se enciende un poco más */
-.card-slot:hover .holo-card__rotor,
-.card-slot .holo-card:hover .holo-card__rotor {
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--hc-border, #fde047) 55%, transparent),
-    0 0 34px -2px color-mix(in srgb, var(--hc-border, #fde047) 68%, transparent),
-    0 0 60px -10px color-mix(in srgb, var(--hc-border, #fde047) 45%, transparent),
-    0 20px 38px rgba(0, 0, 0, 0.6);
-}
-
-/* Redondear la cara para que no se asomen puntas cuadradas del borde */
-.card-slot .holo-card__face {
-  border-radius: 15px;
+  width: 100%;
+  max-width: 440px;
+  min-height: 182px;
+  border: none !important;
+  border-radius: 4px !important;
+  padding: 1.25rem 2.6rem !important;
+  color: #0f172a;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
-}
-
-/* Cartas bloqueadas: sin bloom y sin spoiler */
-.card-slot.is-locked .holo-card {
-  filter: blur(14px) brightness(0.18) saturate(0.2);
-  pointer-events: none;
-}
-
-.card-slot.is-locked .holo-card__rotor {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-.card-slot.is-locked::after {
-  content: '?';
-  position: absolute;
-  top: 44%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 3rem;
-  font-weight: 800;
-  color: rgba(255, 255, 255, 0.35);
-  pointer-events: none;
-}
-
-.card-slot {
-  position: relative;
-}
-
-/* Mismo toque sutil en la pila trasera del modal */
-.pc-stack-card-back {
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.14),
-    0 8px 20px rgba(0, 0, 0, 0.45);
+    0 18px 34px rgba(15, 23, 42, 0.22),
+    inset 0 2px 3px rgba(255, 255, 255, 0.85),
+    inset 0 -3px 6px rgba(15, 23, 42, 0.16);
+  clip-path: polygon(
+    0% 0%, 100% 0%,
+    98.5% 5%, 100% 10%, 98.5% 15%, 100% 20%, 98.5% 25%, 100% 30%, 98.5% 35%, 100% 40%, 98.5% 45%, 100% 50%,
+    98.5% 55%, 100% 60%, 98.5% 65%, 100% 70%, 98.5% 75%, 100% 80%, 98.5% 85%, 100% 90%, 98.5% 95%, 100% 100%,
+    0% 100%,
+    1.5% 95%, 0% 90%, 1.5% 85%, 0% 80%, 1.5% 75%, 0% 70%, 1.5% 65%, 0% 60%, 1.5% 55%, 0% 50%,
+    1.5% 45%, 0% 40%, 1.5% 35%, 0% 30%, 1.5% 25%, 0% 20%, 1.5% 15%, 0% 10%, 1.5% 5%
+  );
+  animation: packFloat 3.6s ease-in-out infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.pack-envelope:hover:not(:disabled) {
+  transform: translateY(-4px) scale(1.015);
+  box-shadow:
+    0 22px 42px rgba(15, 23, 42, 0.28),
+    inset 0 2px 4px rgba(255, 255, 255, 0.9);
+}
+
+.pack-envelope.is-coming-soon {
+  cursor: default !important;
+  opacity: 0.96 !important;
+}
+
+/* Costuras laterales prensadas */
+.pack-envelope__crimp {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  pointer-events: none;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.55) 0px,
+    rgba(255, 255, 255, 0.55) 2px,
+    rgba(15, 23, 42, 0.14) 2px,
+    rgba(15, 23, 42, 0.14) 4px
+  );
+}
+.pack-envelope__crimp--left {
+  left: 6px;
+  border-right: 1px solid rgba(15, 23, 42, 0.16);
+}
+.pack-envelope__crimp--right {
+  right: 6px;
+  border-left: 1px solid rgba(15, 23, 42, 0.16);
+}
+
+/* Reflejo holográfico animado que cruza el sobre */
+.pack-envelope__sheen {
+  position: absolute;
+  inset: -20% -60%;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.55) 46%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0.2) 56%,
+    transparent 70%
+  );
+  transform: translateX(-60%);
+  animation: packSheen 3.2s ease-in-out infinite;
+}
+
+.pack-envelope__body {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.pack-envelope__badge {
+  font-size: 0.66rem;
+  letter-spacing: 0.11em;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.pack-envelope__title {
+  font-size: 1.45rem;
+  letter-spacing: 0.08em;
+  font-weight: 900;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.pack-envelope__soon-desc {
+  font-size: 0.8rem;
+  font-weight: 600;
+  max-width: 260px;
+  opacity: 0.88;
+}
+
+.pack-envelope__cta--soon {
+  margin-top: 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.1);
+}
+
+/* Color 1: SOBRE PLATEADO */
+.pack-envelope--silver {
+  background: linear-gradient(
+    130deg,
+    #cbd5e1 0%,
+    #f8fafc 20%,
+    #dbeafe 38%,
+    #fce7f3 56%,
+    #e2e8f0 74%,
+    #cbd5e1 100%
+  ) !important;
+  color: #0f172a;
+}
+
+/* Color 2: SOBRE DORADO */
+.pack-envelope--gold {
+  background: linear-gradient(
+    130deg,
+    #d97706 0%,
+    #fde68a 18%,
+    #fef9c3 36%,
+    #f59e0b 55%,
+    #fef08a 74%,
+    #b45309 100%
+  ) !important;
+  color: #451a03;
+  box-shadow:
+    0 18px 36px rgba(180, 83, 9, 0.34),
+    inset 0 2px 4px rgba(255, 255, 255, 0.85),
+    inset 0 -3px 6px rgba(120, 53, 15, 0.25);
+}
+.pack-envelope--gold .pack-envelope__badge,
+.pack-envelope--gold .pack-envelope__cta--soon {
+  background: rgba(254, 249, 195, 0.72);
+  border-color: rgba(146, 64, 14, 0.25);
+  color: #78350f;
+}
+
+/* Color 3: SOBRE DIAMANTE */
+.pack-envelope--diamond {
+  background: linear-gradient(
+    130deg,
+    #0284c7 0%,
+    #bae6fd 18%,
+    #ecfeff 36%,
+    #a5f3fc 52%,
+    #c4b5fd 72%,
+    #0ea5e9 100%
+  ) !important;
+  color: #0c4a6e;
+  box-shadow:
+    0 18px 36px rgba(2, 132, 199, 0.34),
+    inset 0 2px 4px rgba(255, 255, 255, 0.9),
+    inset 0 -3px 6px rgba(12, 74, 110, 0.22);
+}
+.pack-envelope--diamond .pack-envelope__badge,
+.pack-envelope--diamond .pack-envelope__cta--soon {
+  background: rgba(236, 254, 255, 0.78);
+  border-color: rgba(3, 105, 161, 0.22);
+  color: #075985;
+}
+
+/* Animación al rasgar el sobre */
+.pack-envelope.is-ripping {
+  animation: packRipShake 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+@keyframes packFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes packSheen {
+  0% {
+    transform: translateX(-75%);
+  }
+  45%, 100% {
+    transform: translateX(75%);
+  }
+}
+
+@keyframes packRipShake {
+  0% { transform: scale(1) rotate(0deg); }
+  20% { transform: scale(1.03) rotate(-2deg); }
+  40% { transform: scale(1.04) rotate(2deg); }
+  65% { transform: scale(1.06) rotate(-1deg); filter: brightness(1.25); }
+  100% { transform: scale(1.12); opacity: 0; filter: brightness(1.6); }
+}
+
+
+/* ===== TAMAÑO UNIFORME 5/7 PARA TODAS LAS CARTAS ===== */
+.detail-card-slot-wrap .holo-card,
+.cards-grid .holo-card,
+.pack-pull-card-host .holo-card {
+  aspect-ratio: 5 / 7 !important;
+  overflow: hidden !important;
+}
+
+.detail-card-slot-wrap img,
+.cards-grid .card-slot img,
+.pc-stack-card-back img,
+.pack-pull-card-host img {
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: 5 / 7 !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+.pc-stack-card-back {
+  aspect-ratio: 5 / 7 !important;
+  overflow: hidden !important;
+}
+
+
+/* ===== MODO DÍA: contraste de textos, botones y línea superior ===== */
+.album-section-page.is-light-theme .album-topbar {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.14);
+  padding-bottom: 0.9rem;
+}
+
+.album-section-page.is-light-theme .album-title-group h1,
+.album-section-page.is-light-theme .card-meta-label {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+
+.album-section-page.is-light-theme .album-tag {
+  color: #92400e !important;
+}
+
+.album-section-page.is-light-theme .album-btn,
+.album-section-page.is-light-theme .album-chip {
+  color: #0f172a !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(15, 23, 42, 0.18) !important;
+}
+
+.album-section-page.is-light-theme .album-btn--primary,
+.album-section-page.is-light-theme .album-chip.is-active {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+/* ===== MODO NOCHE: línea superior y botones visibles ===== */
+.album-section-page.is-dark-theme .album-topbar {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  padding-bottom: 0.9rem;
+}
+
+.album-section-page.is-dark-theme .album-btn,
+.album-section-page.is-dark-theme .album-chip {
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+
+
+
+
+
+
+
+/* ===== V17: CARTAS NÍTIDAS + BORDE LUMINOSO QUE GIRA CON LA CARTA + HOLOGRAMA ===== */
+.card-slot,
+.detail-card-slot-wrap,
+.pack-pull-card-host {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+  overflow: visible !important;
+  perspective: 1000px;
+}
+
+.card-tilt-3d,
+.detail-card-slot-wrap {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(1);
+  transition: transform 0.12s ease-out, filter 0.16s ease-out;
+  will-change: transform, filter;
+}
+
+.card-slot:not(.is-locked):hover .card-tilt-3d,
+.card-slot:not(.is-locked).is-hovered .card-tilt-3d,
+.detail-card-slot-wrap:hover,
+.detail-card-slot-wrap.is-hovered {
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(1.03);
+  filter:
+    drop-shadow(0 0 8px var(--hc-border, #fde047))
+    drop-shadow(0 0 22px var(--hc-border, #fde047));
+}
+
+/* Mantener la imagen base 100% nítida y sin velo blanco */
+.card-slot:not(.is-locked) .holo-card,
+.detail-card-slot-wrap .holo-card,
+.pack-pull-card-host .holo-card {
+  position: relative;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38) !important;
+}
+
+/* Reflejo sutil tipo foil/holo sin tapar el arte */
+.card-slot:not(.is-locked) .holo-card::before,
+.detail-card-slot-wrap .holo-card::before,
+.pack-pull-card-host .holo-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 4;
+  background:
+    radial-gradient(
+      circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(56, 189, 248, 0.14) 26%,
+      rgba(244, 114, 182, 0.12) 46%,
+      transparent 68%
+    ),
+    linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0) 35%,
+      rgba(255, 255, 255, 0.14) 48%,
+      rgba(56, 189, 248, 0.12) 54%,
+      rgba(255, 255, 255, 0) 68%
+    );
+  mix-blend-mode: color-dodge;
+  opacity: 0.22;
+  transition: opacity 0.18s ease;
+}
+
+.card-slot:not(.is-locked):hover .holo-card::before,
+.card-slot:not(.is-locked).is-hovered .holo-card::before,
+.detail-card-slot-wrap:hover .holo-card::before,
+.detail-card-slot-wrap.is-hovered .holo-card::before {
+  opacity: 0.85;
+}
+
+/* ===== LÍNEA Y GUÍA ANIMADA DE RASGADO EN EL SOBRE ===== */
+.pack-envelope {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pack-tear-line {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 24px;
+  height: 4px;
+  border-top: 2px dashed rgba(15, 23, 42, 0.42);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.pack-tear-cut {
+  position: absolute;
+  left: 0;
+  top: -2px;
+  height: 4px;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0f172a, #ffffff, #0f172a);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+}
+
+.pack-tear-handle {
+  position: absolute;
+  left: 0%;
+  top: -12px;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #fde047;
+  font-size: 0.85rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.35);
+  animation: tearHandleHint 1.5s ease-in-out infinite;
+}
+
+.pack-envelope.is-tearing .pack-tear-handle {
+  animation: none;
+}
+
+@keyframes tearHandleHint {
+  0%, 100% {
+    transform: translateX(-50%) translateX(0px);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateX(-50%) translateX(18px);
+    opacity: 1;
+  }
+}
+
+
+
+
+
+
+
+/* Holograma v30: motivos distintos y espaciados por carta, sin emojis y muy sutil */
+@keyframes holoSubtleDrift {
+  0% {
+    background-position: 0px 0px, 0% 50%;
+  }
+  50% {
+    background-position: 48px 32px, 100% 50%;
+  }
+  100% {
+    background-position: 0px 0px, 0% 50%;
+  }
+}
+
+.card-slot:not(.is-locked) .card-tilt-3d::after,
+.detail-card-slot-wrap::after,
+.pack-pull-card-host::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  pointer-events: none;
+  z-index: 6;
+  background-size: 280px 280px, 100% 100%;
+  mix-blend-mode: soft-light;
+  opacity: 0.24;
+  animation: holoSubtleDrift 14s ease-in-out infinite;
+  transition: opacity 0.25s ease;
+}
+
+/* 1. Meet Me in the Bathroom: corazones finos y espaciados */
+[data-card-id="card-meet-me"]::after {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cpath d='M72 68c-7-10-22-9-24 3-2 11 11 20 24 30 13-10 26-19 24-30-2-12-17-13-24-3z' fill='none' stroke='%23ffffff' stroke-opacity='0.34' stroke-width='1.3'/%3E%3Cpath d='M214 196c-6-8-18-7-20 2-2 9 9 16 20 24 11-8 22-15 20-24-2-9-14-10-20-2z' fill='none' stroke='%23f9a8d4' stroke-opacity='0.30' stroke-width='1.2'/%3E%3C/svg%3E"),
+    linear-gradient(130deg, rgba(251, 146, 60, 0.08), rgba(244, 114, 182, 0.08));
+}
+
+/* 2. Going to Babble On: destellos de 4 puntas espaciados */
+[data-card-id="card-babble-on"]::after {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cpath d='M84 52l4 11 11 4-11 4-4 11-4-11-11-4 11-4z' fill='%23ffffff' fill-opacity='0.28'/%3E%3Cpath d='M206 178l5 13 13 5-13 5-5 13-5-13-13-5 13-5z' fill='%23bae6fd' fill-opacity='0.26'/%3E%3C/svg%3E"),
+    linear-gradient(130deg, rgba(96, 165, 250, 0.08), rgba(167, 139, 250, 0.08));
+}
+
+/* 3. Selfless: burbujitas suaves con reflejo */
+[data-card-id="card-selfless"]::after {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Ccircle cx='78' cy='76' r='13' fill='none' stroke='%23ffffff' stroke-opacity='0.28' stroke-width='1.2'/%3E%3Ccircle cx='205' cy='192' r='17' fill='none' stroke='%23fde047' stroke-opacity='0.24' stroke-width='1.2'/%3E%3C/svg%3E"),
+    linear-gradient(130deg, rgba(250, 204, 21, 0.07), rgba(56, 189, 248, 0.07));
+}
+
+/* 4. Ayer Culie: anillos/ondas finas */
+[data-card-id="card-ayer-culie"]::after {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Ccircle cx='82' cy='82' r='22' fill='none' stroke='%23ffffff' stroke-opacity='0.22' stroke-width='1.1' stroke-dasharray='5 6'/%3E%3Ccircle cx='204' cy='190' r='15' fill='none' stroke='%23fcd34d' stroke-opacity='0.25' stroke-width='1.1'/%3E%3C/svg%3E"),
+    linear-gradient(130deg, rgba(245, 158, 11, 0.08), rgba(251, 191, 36, 0.06));
+}
+
+/* 5. Me Fui de Vacaciones: rombos/brillos discretos */
+[data-card-id="card-me-fui-de-vacaciones"]::after {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cpolygon points='84,56 96,74 84,92 72,74' fill='none' stroke='%23ffffff' stroke-opacity='0.26' stroke-width='1.2'/%3E%3Cpolygon points='208,176 218,192 208,208 198,192' fill='none' stroke='%237dd3fc' stroke-opacity='0.25' stroke-width='1.2'/%3E%3C/svg%3E"),
+    linear-gradient(130deg, rgba(56, 189, 248, 0.08), rgba(168, 85, 247, 0.07));
+}
+
+.card-slot:not(.is-locked):hover .card-tilt-3d::after,
+.card-slot:not(.is-locked).is-hovered .card-tilt-3d::after,
+.detail-card-slot-wrap:hover::after,
+.detail-card-slot-wrap.is-hovered::after,
+.pack-pull-card-host:hover::after {
+  opacity: 0.42;
+}
+
+.card-slot:not(.is-locked) .holo-card::before,
+.detail-card-slot-wrap .holo-card::before,
+.pack-pull-card-host .holo-card::before {
+  opacity: 0.14;
+}
+
+.card-slot:not(.is-locked):hover .holo-card::before,
+.card-slot:not(.is-locked).is-hovered .holo-card::before,
+.detail-card-slot-wrap:hover .holo-card::before,
+.detail-card-slot-wrap.is-hovered .holo-card::before,
+.pack-pull-card-host:hover .holo-card::before {
+  opacity: 0.34;
+}
+
+/* Botón Cerrar: desenfoque + se hace más pequeño al pasar el mouse */
+.pack-modal__header .album-btn {
+  opacity: 1 !important;
+  visibility: visible !important;
+  background: rgba(30, 41, 59, 0.88) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.45) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  transition: transform 0.18s ease, filter 0.18s ease, background 0.18s ease !important;
+}
+
+.pack-modal__header .album-btn:hover,
+.pack-modal__header .album-btn:focus-visible {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: scale(0.9) !important;
+  filter: blur(0.5px) brightness(1.08) !important;
+  background: rgba(15, 23, 42, 0.92) !important;
+  color: #ffffff !important;
+}
+
+.pack-modal__header .album-btn:active {
+  transform: scale(0.84) !important;
+  filter: blur(1.4px) !important;
+}
+
+/* Tabs arriba de la línea: Música a la izquierda, ? Memes a la derecha (día y noche) */
+.album-topbar--split {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.album-topbar__left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.album-section-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.album-section-page.is-light-theme .album-section-tabs .album-chip {
+  color: #0f172a !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(15, 23, 42, 0.2) !important;
+}
+
+.album-section-page.is-light-theme .album-section-tabs .album-chip.is-active {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+.album-section-page.is-dark-theme .album-section-tabs .album-chip {
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+
+/* ===== v32: Restaurar hologramas/motivos visibles en TODAS las cartas (hover + reposo) ===== */
+.card-slot:not(.is-locked) .card-tilt-3d::after,
+.detail-card-slot-wrap::after,
+.pack-pull-card-host::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 14px !important;
+  pointer-events: none !important;
+  z-index: 6 !important;
+  background-size: 260px 260px, 100% 100% !important;
+  mix-blend-mode: screen !important;
+  opacity: 0.42 !important;
+  animation: holoSubtleDrift 12s ease-in-out infinite !important;
+  transition: opacity 0.2s ease !important;
+}
+
+.card-slot:not(.is-locked):hover .card-tilt-3d::after,
+.card-slot:not(.is-locked).is-hovered .card-tilt-3d::after,
+.detail-card-slot-wrap:hover::after,
+.detail-card-slot-wrap.is-hovered::after,
+.pack-pull-card-host:hover::after {
+  opacity: 0.78 !important;
+}
+
+.card-slot:not(.is-locked) .holo-card::before,
+.detail-card-slot-wrap .holo-card::before,
+.pack-pull-card-host .holo-card::before {
+  content: '' !important;
+  opacity: 0.34 !important;
+  mix-blend-mode: color-dodge !important;
+}
+
+.card-slot:not(.is-locked):hover .holo-card::before,
+.card-slot:not(.is-locked).is-hovered .holo-card::before,
+.detail-card-slot-wrap:hover .holo-card::before,
+.detail-card-slot-wrap.is-hovered .holo-card::before,
+.pack-pull-card-host:hover .holo-card::before {
+  opacity: 0.75 !important;
+}
+
+[data-card-id="card-meet-me"]::after {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cpath d='M72 68c-7-10-22-9-24 3-2 11 11 20 24 30 13-10 26-19 24-30-2-12-17-13-24-3z' fill='none' stroke='%23ffffff' stroke-opacity='0.65' stroke-width='1.5'/%3E%3Cpath d='M202 186c-6-8-18-7-20 2-2 9 9 16 20 24 11-8 22-15 20-24-2-9-14-10-20-2z' fill='none' stroke='%23f9a8d4' stroke-opacity='0.6' stroke-width='1.4'/%3E%3C/svg%3E"),
+    linear-gradient(130deg, rgba(251, 146, 60, 0.22), rgba(244, 114, 182, 0.22)) !important;
+}
+
+[data-card-id="card-babble-on"]::after {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cpath d='M84 52l4 11 11 4-11 4-4 11-4-11-11-4 11-4z' fill='%23ffffff' fill-opacity='0.65'/%3E%3Cpath d='M198 176l5 13 13 5-13 5-5 13-5-13-13-5 13-5z' fill='%23bae6fd' fill-opacity='0.62'/%3E%3C/svg%3E"),
+    linear-gradient(130deg, rgba(96, 165, 250, 0.22), rgba(167, 139, 250, 0.22)) !important;
+}
+
+[data-card-id="card-selfless"]::after {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Ccircle cx='78' cy='76' r='13' fill='none' stroke='%23ffffff' stroke-opacity='0.62' stroke-width='1.5'/%3E%3Ccircle cx='196' cy='188' r='17' fill='none' stroke='%23fde047' stroke-opacity='0.58' stroke-width='1.5'/%3E%3C/svg%3E"),
+    linear-gradient(130deg, rgba(250, 204, 21, 0.2), rgba(56, 189, 248, 0.2)) !important;
+}
+
+[data-card-id="card-ayer-culie"]::after {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Ccircle cx='82' cy='82' r='22' fill='none' stroke='%23ffffff' stroke-opacity='0.55' stroke-width='1.4' stroke-dasharray='5 6'/%3E%3Ccircle cx='196' cy='186' r='15' fill='none' stroke='%23fcd34d' stroke-opacity='0.6' stroke-width='1.4'/%3E%3C/svg%3E"),
+    linear-gradient(130deg, rgba(245, 158, 11, 0.22), rgba(251, 191, 36, 0.18)) !important;
+}
+
+[data-card-id="card-me-fui-de-vacaciones"]::after {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cpolygon points='84,56 96,74 84,92 72,74' fill='none' stroke='%23ffffff' stroke-opacity='0.6' stroke-width='1.4'/%3E%3Cpolygon points='198,176 208,192 198,208 188,192' fill='none' stroke='%237dd3fc' stroke-opacity='0.58' stroke-width='1.4'/%3E%3C/svg%3E"),
+    linear-gradient(130deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.2)) !important;
 }
