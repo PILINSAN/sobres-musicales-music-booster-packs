@@ -1,0 +1,65 @@
+/* ==========================================================================
+   FONDO NOCHE MÁS VIVO + ESTRELLAS VISIBLES DESDE EL SEGUNDO 1
+   ========================================================================== */
+.fondo-noche,
+.stars-layer,
+.night-bg,
+.album-stars-bg,
+canvas#bgCanvas,
+canvas.neon-glyphs-canvas,
+canvas.stars-canvas {
+  opacity: 1 !important;
+  filter: brightness(1.5) contrast(1.2) saturate(1.15);
+  animation-delay: 0s !important;
+  transition: opacity 0.25s ease !important;
+}
+
+@media (max-width: 768px) {
+  .fondo-noche,
+  .stars-layer,
+  .night-bg,
+  .album-stars-bg {
+    background-size: 260px 260px !important;
+    transform: scale(1.65);
+    transform-origin: top left;
+    filter: brightness(1.7) contrast(1.25) saturate(1.2);
+  }
+
+  /* ========================================================================
+     ARREGLO DE "CARTAS REVELADAS" EN CENTRO DE SOBRES (CELULAR)
+     Evita que las miniaturas colapsen a un puntito de color en móvil.
+     ======================================================================== */
+  .revealed-cards-grid,
+  .pack-revealed-grid,
+  .sobre-revealed-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+
+  .revealed-card-item,
+  .pack-revealed-card,
+  .sobre-revealed-card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .revealed-card-item img,
+  .pack-revealed-card img,
+  .sobre-revealed-card img,
+  .revealed-card-preview,
+  .pack-revealed-preview {
+    width: 100% !important;
+    min-width: 110px !important;
+    height: auto !important;
+    min-height: 154px !important;
+    aspect-ratio: 5 / 7 !important;
+    object-fit: cover !important;
+    border-radius: 10px !important;
+    display: block !important;
+  }
+}
